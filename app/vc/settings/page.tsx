@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import VcNav from "@/app/components/vc-nav";
+import AccessGate from "@/app/components/access-gate";
 
 const SETTINGS_KEY = "vc_settings_v1";
 const DEFAULT_THESIS = "Backing early stage innovative startups with a strong usp";
@@ -84,9 +85,10 @@ export default function VcSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-black">
-      <VcNav active="/settings" />
-      <div className="mx-auto max-w-5xl px-6 py-8">
+    <AccessGate>
+      <main className="min-h-screen bg-white text-black">
+        <VcNav active="/settings" />
+        <div className="mx-auto max-w-5xl px-6 py-8">
         <h1 className="text-2xl font-bold">VC settings</h1>
         <p className="mt-2 text-sm text-black/70">
           Configure founder thesis and due diligence template. Reports use your custom template when provided.
@@ -138,7 +140,8 @@ export default function VcSettingsPage() {
         </div>
 
         {status ? <p className="mt-3 text-sm">{status}</p> : null}
-      </div>
-    </main>
+        </div>
+      </main>
+    </AccessGate>
   );
 }

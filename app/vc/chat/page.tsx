@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import VcNav from "@/app/components/vc-nav";
+import AccessGate from "@/app/components/access-gate";
 
 type Message = { role: "user" | "assistant"; content: string; sources?: { deal_name?: string }[] };
 
@@ -39,9 +40,10 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-white text-black">
-      <VcNav active="/chat" />
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-8">
+    <AccessGate>
+      <main className="flex min-h-screen flex-col bg-white text-black">
+        <VcNav active="/chat" />
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-8">
         <h1 className="mb-2 text-2xl font-bold">Deals chatbot</h1>
         <p className="mb-6 text-sm text-black/60">
           Ask about any indexed deal — e.g. &quot;Which deals have the strongest unit economics?&quot; or
@@ -89,7 +91,8 @@ export default function ChatPage() {
             Send
           </button>
         </div>
-      </div>
-    </main>
+        </div>
+      </main>
+    </AccessGate>
   );
 }

@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getClientPrincipal } from "@/lib/auth-context.mjs";
+import { getAuthState } from "@/lib/access-control.mjs";
 
 export async function GET(request: NextRequest) {
-  const principal = getClientPrincipal(request.headers);
+  const state = await getAuthState(request);
 
-  if (!principal?.userId) {
-    return NextResponse.json({ authenticated: false }, { status: 401 });
+  if (!state.authenticated || !state.user) {
+    return NextResponse.json({ authenticated: false, paid: false, tier: "free" }, { status: 401 });
   }
 
   return NextResponse.json({
     authenticated: true,
+    paid: state.paid,
+    tier: state.tier,
+    testModeBypass: state.testModeBypass,
     user: {
-      id: principal.userId,
-      name: principal.userDetails,
-      roles: principal.userRoles || [],
+      id: state.user.id,
+      email: state.user.email || "",
     },
   });
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
 import VcNav from "@/app/components/vc-nav";
+import AccessGate from "@/app/components/access-gate";
 
 type Screening = {
   id: string;
@@ -176,9 +177,10 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
   }
 
   return (
-    <main className="min-h-screen bg-white text-black">
-      <VcNav active="/deals" />
-      <div className="mx-auto max-w-5xl px-6 py-8">
+    <AccessGate>
+      <main className="min-h-screen bg-white text-black">
+        <VcNav active="/deals" />
+        <div className="mx-auto max-w-5xl px-6 py-8">
         <Link href="/deals" className="text-xs uppercase tracking-[0.2em] underline">
           ← Back to deals
         </Link>
@@ -306,8 +308,9 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
             </Section>
           </>
         )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </AccessGate>
   );
 }
 

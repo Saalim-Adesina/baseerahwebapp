@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Mic } from "lucide-react";
 import VcNav from "@/app/components/vc-nav";
+import AccessGate from "@/app/components/access-gate";
 
 type FormCard = {
   id: string;
@@ -40,9 +41,10 @@ export default function FormsHub() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-white text-black">
-      <VcNav active="/" />
-      <div className="mx-auto max-w-5xl px-6 py-8">
+    <AccessGate>
+      <main className="min-h-screen bg-white text-black">
+        <VcNav active="/" />
+        <div className="mx-auto max-w-5xl px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-2xl font-bold">Forms</h1>
           <button onClick={loadForms} className="border border-black px-3 py-1.5 text-xs uppercase tracking-[0.2em] hover:bg-black/5">
@@ -119,7 +121,8 @@ export default function FormsHub() {
             </article>
           </div>
         )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </AccessGate>
   );
 }

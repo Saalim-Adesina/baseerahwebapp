@@ -1,5 +1,6 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 type DealRow = {
   id: string;
@@ -29,6 +30,9 @@ function resolveFormIdFromDeal(deal: DealRow) {
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const access = await requirePaidAccess(_request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ submissions: [], configured: false });
     }

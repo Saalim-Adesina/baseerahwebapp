@@ -1,5 +1,6 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 type ScreeningRow = {
   deal_id: string;
@@ -19,6 +20,9 @@ function resolveWindow(preset: string, days: number) {
 
 export async function GET(request: Request) {
   try {
+    const access = await requirePaidAccess(request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json(
         {

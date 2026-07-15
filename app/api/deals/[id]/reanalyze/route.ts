@@ -2,6 +2,7 @@ import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { readBlobAsBase64ByUrl } from "@/lib/blob.mjs";
 import { createScreeningServiceClient } from "@/lib/screening-service-client.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 type DealRow = {
   id: string;
@@ -18,6 +19,9 @@ type DocumentRow = {
 
 export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const access = await requirePaidAccess(_request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ error: "Supabase is not configured." }, { status: 503 });
     }

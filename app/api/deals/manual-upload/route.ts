@@ -2,6 +2,7 @@ import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { uploadBuffer } from "@/lib/blob.mjs";
 import { createScreeningServiceClient } from "@/lib/screening-service-client.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"];
 
@@ -16,6 +17,9 @@ function bufferToBase64(buffer: ArrayBuffer | Uint8Array) {
 
 export async function POST(request: Request) {
   try {
+    const access = await requirePaidAccess(request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ error: "Supabase is not configured." }, { status: 503 });
     }

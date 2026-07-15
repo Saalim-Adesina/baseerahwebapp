@@ -1,9 +1,13 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 // GET /api/deals — list deals with their latest full screening verdict summary.
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const access = await requirePaidAccess(request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ deals: [], configured: false });
     }

@@ -1,0 +1,9 @@
+{
+	"servers": {
+		"PolarMCP": {
+			"url": "https://mcp.polar.sh/mcp/polar-mcp",
+			"type": "http"
+		}
+	},
+	"inputs": []
+}

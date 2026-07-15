@@ -77,6 +77,17 @@ create table if not exists public.chat_messages (
 create index if not exists chat_messages_conversation_idx
   on public.chat_messages (conversation, created_at);
 
+-- 6b. Billing profile (free vs paid analyst tier) --------------------------
+create table if not exists public.billing_profiles (
+  user_id           uuid primary key,
+  email             text,
+  polar_customer_id text,
+  paid              boolean not null default false,
+  tier              text not null default 'free',
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now()
+);
+
 -- 7. Vector similarity search RPC ------------------------------------------
 -- Returns the most similar chunks. Pass deal_filter = null to search all deals.
 create or replace function public.match_document_chunks (
@@ -120,6 +131,11 @@ $$;
 drop trigger if exists deals_set_updated_at on public.deals;
 create trigger deals_set_updated_at
   before update on public.deals
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists billing_profiles_set_updated_at on public.billing_profiles;
+create trigger billing_profiles_set_updated_at
+  before update on public.billing_profiles
   for each row execute function public.set_updated_at();
 
 -- 9. (Prototype) Row Level Security -----------------------------------------

@@ -1,6 +1,7 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
 import { deleteBlobByUrl, deleteBlobsByPrefix, isBlobConfigured } from "@/lib/blob.mjs";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 type DealDocumentRow = {
   id: string;
@@ -11,6 +12,9 @@ type DealDocumentRow = {
 // GET /api/deals/[id] — deal detail with documents and all screening runs.
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const access = await requirePaidAccess(_request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ error: "Supabase is not configured." }, { status: 503 });
     }
@@ -45,6 +49,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 // DELETE /api/deals/[id] — remove deal, related records, and blob artifacts.
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const access = await requirePaidAccess(_request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ error: "Supabase is not configured." }, { status: 503 });
     }

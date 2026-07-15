@@ -2,6 +2,7 @@ import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
 import { loadDefaultDueDiligenceTemplate } from "@/lib/due-diligence-template.mjs";
 import { marked } from "marked";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 type DueDiligencePayload = {
   template?: string | null;
@@ -189,6 +190,9 @@ function renderTemplate(
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const access = await requirePaidAccess(request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ error: "Supabase is not configured." }, { status: 503 });
     }

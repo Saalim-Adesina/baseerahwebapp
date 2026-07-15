@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import VcNav from "@/app/components/vc-nav";
 import DealsTable, { type DealTableRow } from "@/app/components/deals-table";
+import AccessGate from "@/app/components/access-gate";
 
 type Deal = DealTableRow & {
   status: string;
@@ -101,9 +102,10 @@ function DealsPageInner() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-black">
-      <VcNav active="/deals" />
-      <div className="mx-auto max-w-5xl px-6 py-8">
+    <AccessGate>
+      <main className="min-h-screen bg-white text-black">
+        <VcNav active="/deals" />
+        <div className="mx-auto max-w-5xl px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-2xl font-bold">Deal flow</h1>
           <div className="flex items-center gap-2">
@@ -175,8 +177,9 @@ function DealsPageInner() {
             emptyMessage={sourceFilter ? "No deals found for this form source." : "No deals yet."}
           />
         )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </AccessGate>
   );
 }
 

@@ -1,4 +1,5 @@
 import { toErrorResponse } from "@/lib/route-errors.mjs";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 type ScreeningRequestPayload = {
   deck?: string;
@@ -19,6 +20,9 @@ type ScreeningRequestPayload = {
 
 export async function POST(request: Request) {
   try {
+    const access = await requirePaidAccess(request);
+    if (!access.ok) return access.response;
+
     const payload = (await request.json()) as ScreeningRequestPayload;
     const serviceUrl = (process.env.SCREENING_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
     const response = await fetch(`${serviceUrl}/screen`, {

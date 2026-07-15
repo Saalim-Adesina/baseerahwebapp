@@ -1,6 +1,7 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase.mjs";
 import { toErrorResponse } from "@/lib/route-errors.mjs";
 import { DUMMY_FORMS } from "@/lib/forms-config";
+import { requirePaidAccess } from "@/lib/access-control.mjs";
 
 type DealRow = {
   source?: string | null;
@@ -18,8 +19,11 @@ function resolveFormIdFromDeal(deal: DealRow) {
   return fromMeta || "";
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const access = await requirePaidAccess(request);
+    if (!access.ok) return access.response;
+
     if (!isSupabaseConfigured()) {
       return Response.json({ forms: DUMMY_FORMS.map((form) => ({ ...form, submission_count: 0, analyzed_count: 0 })), configured: false });
     }

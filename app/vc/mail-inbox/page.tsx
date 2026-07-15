@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import VcNav from "@/app/components/vc-nav";
 import DealsTable, { type DealTableRow } from "@/app/components/deals-table";
+import AccessGate from "@/app/components/access-gate";
 
 type InboxResponse = {
   configured: boolean;
@@ -64,9 +65,10 @@ export default function MailInboxPage() {
   }, [query]);
 
   return (
-    <main className="min-h-screen text-black">
-      <VcNav active="/mail-inbox" />
-      <section className="mx-auto w-full max-w-6xl space-y-6 px-6 py-12">
+    <AccessGate>
+      <main className="min-h-screen text-black">
+        <VcNav active="/mail-inbox" />
+        <section className="mx-auto w-full max-w-6xl space-y-6 px-6 py-12">
         <header className="space-y-2">
           <p className="text-xs uppercase tracking-[0.2em] text-black/60">Cold outreach</p>
           <h1 className="text-3xl font-semibold tracking-tight">Mail Inbox</h1>
@@ -134,7 +136,8 @@ export default function MailInboxPage() {
         ) : null}
 
 
-      </section>
-    </main>
+        </section>
+      </main>
+    </AccessGate>
   );
 }

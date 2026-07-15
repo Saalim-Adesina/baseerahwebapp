@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@azure/storage-blob": "^12.31.0",
+    "@polar-sh/nextjs": "^0.9.6",
     "@supabase/supabase-js": "^2.110.2",
     "@tanstack/react-table": "^8.21.3",
     "lucide-react": "^0.462.0",
