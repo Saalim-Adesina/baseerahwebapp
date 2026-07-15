@@ -1,5 +1,5 @@
-import IntakeWorkflow from "@/app/components/intake-workflow";
+import FormsHub from "@/app/components/forms-hub";
 
 export default function Home() {
-  return <IntakeWorkflow mode="vc-dashboard" />;
+  return <FormsHub />;
 }

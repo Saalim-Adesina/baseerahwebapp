@@ -102,13 +102,13 @@ function DealsPageInner() {
 
   return (
     <main className="min-h-screen bg-white text-black">
-      <VcNav active="/vc/deals" />
+      <VcNav active="/deals" />
       <div className="mx-auto max-w-5xl px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-2xl font-bold">Deal flow</h1>
           <div className="flex items-center gap-2">
             {sourceFilter ? (
-              <Link href="/vc/deals" className="border border-black px-3 py-1.5 text-xs uppercase tracking-[0.2em] hover:bg-black/5">
+              <Link href="/deals" className="border border-black px-3 py-1.5 text-xs uppercase tracking-[0.2em] hover:bg-black/5">
                 Clear filter
               </Link>
             ) : null}

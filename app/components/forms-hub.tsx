@@ -41,7 +41,7 @@ export default function FormsHub() {
 
   return (
     <main className="min-h-screen bg-white text-black">
-      <VcNav active="/vc" />
+      <VcNav active="/" />
       <div className="mx-auto max-w-5xl px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-2xl font-bold">Forms</h1>
@@ -80,12 +80,12 @@ export default function FormsHub() {
                 </div>
                   <div className="mt-4 flex gap-2">
                     <Link
-                      href={`/vc/forms/${form.id}/preview`}
+                      href={`/forms/${form.id}/preview`}
                       className="border border-black bg-black px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-white"
                     >
                       Add to Website
                     </Link>
-                    <Link href={`/vc/deals?source=${encodeURIComponent(`form:${form.id}`)}`} className="border border-black px-3 py-1.5 text-xs uppercase tracking-[0.2em]">
+                    <Link href={`/deals?source=${encodeURIComponent(`form:${form.id}`)}`} className="border border-black px-3 py-1.5 text-xs uppercase tracking-[0.2em]">
                       Expand responses
                     </Link>
                   </div>

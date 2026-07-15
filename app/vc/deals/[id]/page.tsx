@@ -147,7 +147,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
       const res = await fetch(`/api/deals/${id}`, { method: "DELETE" });
       const body = await res.json().catch(() => null);
       if (!res.ok) throw new Error(body?.error || "Failed to delete deal.");
-      router.push("/vc/deals");
+      router.push("/deals");
       router.refresh();
     } catch (e) {
       setDeleteError(e instanceof Error ? e.message : "Failed to delete deal.");
@@ -177,9 +177,9 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
 
   return (
     <main className="min-h-screen bg-white text-black">
-      <VcNav active="/vc/deals" />
+      <VcNav active="/deals" />
       <div className="mx-auto max-w-5xl px-6 py-8">
-        <Link href="/vc/deals" className="text-xs uppercase tracking-[0.2em] underline">
+        <Link href="/deals" className="text-xs uppercase tracking-[0.2em] underline">
           ← Back to deals
         </Link>
 
@@ -278,7 +278,7 @@ export default function DealDetailPage({ params }: { params: Promise<{ id: strin
                 >
                   {reportLoading ? "Generating..." : "Generate report"}
                 </button>
-                <Link href="/vc/settings" className="border border-black px-4 py-2 text-xs uppercase tracking-[0.2em]">
+                <Link href="/settings" className="border border-black px-4 py-2 text-xs uppercase tracking-[0.2em]">
                   VC settings
                 </Link>
               </div>

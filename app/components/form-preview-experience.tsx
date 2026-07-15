@@ -97,7 +97,7 @@ export default function FormPreviewExperience({
               <p className="text-xs uppercase tracking-[0.2em] text-black/60">Fund website preview</p>
               <h1 className="mt-2 text-3xl font-bold">Baseerah Capital</h1>
             </div>
-            <Link href="/vc/deals" className="text-xs uppercase tracking-[0.15em] text-black/60 hover:text-black">
+            <Link href="/deals" className="text-xs uppercase tracking-[0.15em] text-black/60 hover:text-black">
               Back to deals
             </Link>
           </div>

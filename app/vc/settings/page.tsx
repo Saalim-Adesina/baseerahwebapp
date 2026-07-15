@@ -85,7 +85,7 @@ export default function VcSettingsPage() {
 
   return (
     <main className="min-h-screen bg-white text-black">
-      <VcNav active="/vc/settings" />
+      <VcNav active="/settings" />
       <div className="mx-auto max-w-5xl px-6 py-8">
         <h1 className="text-2xl font-bold">VC settings</h1>
         <p className="mt-2 text-sm text-black/70">

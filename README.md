@@ -14,6 +14,35 @@ automated pitch-deck ingestion pipeline and a RAG chatbot over screened deals.
 - **Supabase source of truth** — deals, screening verdicts, document chunks, and
   chat history all live in Supabase; the VC UI reads from it.
 
+## Quick run (short version)
+
+1. Install Node dependencies:
+   ```bash
+   npm install
+   ```
+2. Create env file and fill required values:
+   ```bash
+   copy .env.example .env
+   ```
+3. Start blob emulator (Terminal 1):
+   ```bash
+   npm run dev:azure
+   ```
+4. Start screening service (Terminal 2):
+   ```bash
+   cd screening_service
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   uvicorn app:app --host 127.0.0.1 --port 8000 --reload
+   ```
+5. Start web app (Terminal 3):
+   ```bash
+   npm run dev
+   ```
+
+Open `http://localhost:3000`.
+
 ## Local setup
 
 1. Install dependencies:

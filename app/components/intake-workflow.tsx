@@ -992,8 +992,8 @@ export default function IntakeWorkflow({ mode }: { mode: PageMode }) {
   }
 
   const navItems = [
-    { href: "/vc", label: "VC Dashboard", active: mode === "vc-dashboard" },
-    { href: "/vc/forms", label: "Form Builder", active: mode === "vc-forms" },
+    { href: "/", label: "VC Dashboard", active: mode === "vc-dashboard" },
+    { href: "/forms", label: "Form Builder", active: mode === "vc-forms" },
     { href: "/founder", label: "Founder", active: mode === "founder" },
   ];
 
@@ -1151,7 +1151,7 @@ export default function IntakeWorkflow({ mode }: { mode: PageMode }) {
                     <h2 className="text-xl font-semibold">VC dashboard</h2>
                     <p className="text-sm text-black/70">Track live forms, review submissions, and share embeds with your website team.</p>
                   </div>
-                  <Link href="/vc/forms" className="border border-black px-3 py-2 text-xs uppercase tracking-[0.2em] hover:bg-black/5">
+                  <Link href="/forms" className="border border-black px-3 py-2 text-xs uppercase tracking-[0.2em] hover:bg-black/5">
                     Build forms
                   </Link>
                 </div>

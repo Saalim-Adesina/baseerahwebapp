@@ -2,18 +2,18 @@ import Link from "next/link";
 import Image from "next/image";
 
 const links = [
-  { href: "/vc/deals", label: "Deals" },
-  { href: "/vc/mail-inbox", label: "Mail Inbox" },
-  { href: "/vc/chat", label: "Chatbot" },
-  { href: "/vc", label: "Forms" },
-  { href: "/vc/settings", label: "Settings" },
+  { href: "/deals", label: "Deals" },
+  { href: "/mail-inbox", label: "Mail Inbox" },
+  { href: "/chat", label: "Chatbot" },
+  { href: "/", label: "Forms" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export default function VcNav({ active }: { active: string }) {
   return (
     <header className="border-b border-black">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link href="/vc/deals" className="inline-flex items-center">
+        <Link href="/" className="inline-flex items-center">
           <Image src="/assets/baseerah-logo.png" alt="Baseerah" width={178} height={74} className="h-10 w-auto" />
         </Link>
         <nav className="flex gap-2">

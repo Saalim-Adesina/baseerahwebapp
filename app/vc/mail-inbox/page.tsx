@@ -65,7 +65,7 @@ export default function MailInboxPage() {
 
   return (
     <main className="min-h-screen text-black">
-      <VcNav active="/vc/mail-inbox" />
+      <VcNav active="/mail-inbox" />
       <section className="mx-auto w-full max-w-6xl space-y-6 px-6 py-12">
         <header className="space-y-2">
           <p className="text-xs uppercase tracking-[0.2em] text-black/60">Cold outreach</p>

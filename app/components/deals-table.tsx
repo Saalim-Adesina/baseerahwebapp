@@ -80,7 +80,7 @@ export default function DealsTable({
         accessorKey: "name",
         header: "Deal",
         cell: ({ row }) => (
-          <Link href={`/vc/deals/${row.original.id}`} className="underline underline-offset-2">
+          <Link href={`/deals/${row.original.id}`} className="underline underline-offset-2">
             {row.original.name}
           </Link>
         ),

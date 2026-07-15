@@ -40,7 +40,7 @@ export default function ChatPage() {
 
   return (
     <main className="flex min-h-screen flex-col bg-white text-black">
-      <VcNav active="/vc/chat" />
+      <VcNav active="/chat" />
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-8">
         <h1 className="mb-2 text-2xl font-bold">Deals chatbot</h1>
         <p className="mb-6 text-sm text-black/60">
