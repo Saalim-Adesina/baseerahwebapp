@@ -1,0 +1,78 @@
+TRAFFICAI — SYNTHETIC EDUCATIONAL PITCH DECK
+
+Company status: Unverified synthetic case; not a representation of an actual Qatar startup.
+Round: Pre-seed
+Target raise: QAR 1.2 million
+Instrument: SAFE
+Indicative valuation cap: QAR 6 million
+
+SLIDE 1 — COVER
+TrafficAI
+Predict and prevent venue congestion.
+AI-powered traffic, parking, and crowd-flow intelligence for malls, hospitals, campuses, and events.
+Pre-seed: QAR 1.2 million
+
+SLIDE 2 — PROBLEM
+- Visitors waste time navigating parking, entrances, exits, and pickup zones.
+- Facility teams react to congestion instead of anticipating it.
+- Private venues lack real-time data on traffic flow and capacity.
+- Large smart-city systems are expensive and overbuilt for single venues.
+
+SLIDE 3 — SOLUTION
+TrafficAI turns camera and venue data into live operating intelligence.
+- Detects queues, traffic flow, vehicle movement, and occupancy.
+- Alerts teams when congestion exceeds thresholds.
+- Provides visitor guidance through digital signage and mobile web.
+- Reports peak times and recurring bottlenecks.
+
+SLIDE 4 — PRODUCT
+- Live operations dashboard: Real-time traffic and capacity visibility.
+- Computer-vision engine: Automated vehicle and queue detection.
+- Alert engine: Faster response to operational incidents.
+- Visitor-guidance interface: Better arrival and parking experience.
+- Analytics suite: Better staffing and site-planning decisions.
+
+SLIDE 5 — MARKET
+Beachhead: Doha malls, hospitals, universities, business parks, exhibition and event venues, stadiums, and large residential compounds.
+Expansion: Qatar -> Saudi Arabia and UAE -> GCC property portfolios.
+
+SLIDE 6 — BUSINESS MODEL
+- Deployment and integration: QAR 30,000–100,000 per site.
+- Monthly SaaS subscription: QAR 5,000–20,000 per site.
+- Predictive analytics package: Premium annual add-on.
+- Multi-site contract: Portfolio-based annual pricing.
+
+SLIDE 7 — GO-TO-MARKET
+1. Secure three paid pilot venues.
+2. Measure reductions in queue time, congestion events, and staff response time.
+3. Convert pilots into annual contracts.
+4. Sell through CCTV, security, property-management, and smart-infrastructure partners.
+5. Expand through property groups with multiple sites.
+
+SLIDE 8 — COMPETITION
+- Manual traffic marshals: Reactive and costly. TrafficAI provides continuous data and proactive alerts.
+- Static signage: Does not adapt to live conditions. TrafficAI provides real-time dynamic guidance.
+- Smart-city integrators: Long sales cycles and high cost. TrafficAI offers focused private-venue deployment.
+- Parking-only platforms: Limited operational visibility. TrafficAI provides traffic plus parking intelligence.
+
+SLIDE 9 — TEAM
+Educational simulation team; names are fictional and are not linked to real people.
+
+Rayan Al-Mansoori — Co-Founder and CEO
+Venue operations and commercial partnerships.
+
+Mira Haddad — Co-Founder and CTO
+Computer vision, edge AI, and cloud analytics.
+
+Omar Qureshi — Head of Deployments
+Camera systems, IoT integration, and field operations.
+
+SLIDE 10 — ASK
+Raising QAR 1.2 million
+- AI product and engineering: 45%
+- Pilots and hardware integration: 20%
+- Sales and channel partnerships: 15%
+- Cloud, security, and compliance: 10%
+- Operating reserve: 10%
+
+18-month milestones: Three pilots, two annual contracts, QAR 300,000 ARR run rate, and readiness for a QAR 3–5 million seed round.

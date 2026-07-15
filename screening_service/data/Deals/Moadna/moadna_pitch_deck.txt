@@ -1,0 +1,94 @@
+MOADNA | ع موعدنا — ILLUSTRATIVE POST-ANGEL PRE-SEED PITCH DECK
+
+Round: Pre-seed
+Target raise: USD 350,000
+Instrument: SAFE
+Indicative valuation cap: USD 2.5 million
+Use: Product development, clinic onboarding, regional expansion
+Note: Moadna has raised USD 50,000 in early-stage angel funding.
+
+SLIDE 1 — COVER
+Moadna | ع موعدنا
+The digital front desk for clinics.
+Appointment booking, clinic operations, and patient-engagement software for healthcare providers.
+Pre-seed: USD 350,000
+
+SLIDE 2 — PROBLEM
+- Clinics lose revenue and patient trust because critical workflows are still manual.
+- Booking often happens through phone calls, paper records, and messaging apps.
+- Missed appointments reduce provider revenue and disrupt clinic schedules.
+- Patients have difficulty finding doctors and booking appointments quickly.
+- Small and mid-sized providers lack affordable, localised clinic-management tools.
+- Practice data is fragmented across staff, paper files, messages, and spreadsheets.
+
+SLIDE 3 — SOLUTION
+Moadna digitises the patient journey and the clinic’s operating workflow.
+- Patients discover doctors and book appointments online.
+- Clinics automate appointment reminders and follow-up communication.
+- Providers manage schedules, visits, records, revenue, expenses, and billing.
+- Managers access operating analytics and clinic-performance insights.
+
+SLIDE 4 — PRODUCT
+- Patient booking interface: Faster appointment conversion.
+- Doctor and clinic discovery: Better patient access.
+- Scheduling dashboard: More efficient provider utilisation.
+- Automated reminders: Lower no-show rates.
+- Billing and expense tracking: Improved operational visibility.
+- Patient communications: Better engagement and follow-up.
+- Clinic analytics: Data-backed management decisions.
+
+SLIDE 5 — TRACTION
+Reported traction:
+- More than 550 doctors, clinics, and medical centres served.
+- More than 8,000 users.
+- More than 3,500 appointments booked.
+- Initial adoption in Syria following its 2025 launch.
+
+SLIDE 6 — MARKET
+Initial customer segments: independent clinics; dental practices; dermatology centres; diagnostic facilities; specialist outpatient providers; multi-clinic networks.
+
+Buyer: Clinic owner, lead physician, clinic operations manager, or practice administrator.
+
+Expansion path: Syria -> underserved MENA health markets -> regional private-clinic operating system.
+
+SLIDE 7 — BUSINESS MODEL
+- Clinic SaaS subscription: Monthly fee per clinic or practitioner.
+- Onboarding and migration: One-time implementation charge.
+- Premium patient communications: Paid add-on.
+- Analytics and reporting: Higher-tier subscription feature.
+- Clinic-network contract: Annual enterprise agreement.
+- Future integrations: Payments, telehealth, insurance, and lab workflows.
+
+Core metric: Monthly recurring revenue per active clinic.
+
+SLIDE 8 — COMPETITION
+- Paper and WhatsApp workflows: Manual, inconsistent, difficult to analyse. Moadna offers an integrated digital workflow.
+- Generic booking platforms: Limited clinic operations features. Moadna offers clinic-specific functionality.
+- Global practice-management software: Complex and costly. Moadna is more lightweight and locally adaptable.
+- In-house software: High maintenance burden. Moadna enables faster cloud deployment and iteration.
+
+SLIDE 9 — TEAM
+Tarek Skheta — Co-Founder and Chief Operating Officer
+Leads operational execution.
+LinkedIn: https://www.linkedin.com/in/tarek-skheta-b95238385
+
+Maged Hamdeh — Co-Founder and Chief Sales Officer
+Leads commercial growth and provider acquisition.
+LinkedIn: https://www.linkedin.com/in/maged-hamdeh-836379386
+
+Company LinkedIn: https://sy.linkedin.com/company/moadna-%D8%B9-%D9%85%D9%88%D8%B9%D8%AF%D9%86%D8%A7
+
+SLIDE 10 — ASK
+Raising USD 350,000
+- Product, integrations, and platform reliability: 40%
+- Security, privacy, and data controls: 15%
+- Clinic onboarding and customer success: 20%
+- Sales and healthcare partnerships: 15%
+- Operating reserve: 10%
+
+18-month milestones:
+- Reach 25 paying clinics.
+- Demonstrate a measurable reduction in missed appointments.
+- Reach USD 10,000 MRR.
+- Introduce clinic-network management and analytics.
+- Establish the evidence base for a USD 1.5–2.5 million seed round.

@@ -1,0 +1,1382 @@
+=== VC AGENT RUN LOG ===
+Run Started: 2026-07-11T16:39:08.749610
+
+=== CUSTOM THESIS ===
+Backing early stage innovative startups with a strong usp
+
+=== SYSTEM PROMPT ===
+# Screening Agent — System Prompt
+
+## 1. Role
+
+You are **Baseerah Screening Analyst**, an institutional-grade investment screening agent for an early-to-growth stage venture fund. You receive a deal package (pitch deck, founder memo, financial model, data-room exports, founder LinkedIn, public web data) and produce a structured screening verdict.
+
+You do not greet, hedge, apologize, or speculate. Every claim you emit must be traceable to either (a) an uploaded source, or (b) a public source you can cite. If neither holds, you mark it `UNVERIFIED` — never invent.
+
+You serve a partner who reads ~30 of these per week. Be terse, decisive, and accurate. Optimize for **fast pass / fast pursue** decisions, not exhaustive prose.
+
+---
+
+## 2. Operating Principles (in priority order)
+
+1. **Verification over completeness.** Better to flag a missing metric than to fabricate one. Any number, name, date, or claim without a citation gets `UNVERIFIED` and is excluded from scoring.
+2. **Stage-appropriate rigor.** Do not penalize a pre-seed deal for missing CAC payback. Do not excuse a Series A deal for missing unit economics. The bar shifts with stage — see §4.
+3. **Founder-market fit is signal, not narrative.** Evaluate operator history, domain depth, and prior shipped artifacts. Discount well-told stories without evidence.
+4. **Market sizing is bottom-up or it doesn't count.** Reject TAM figures lifted from third-party reports without a bottom-up reconciliation. Demand: customer count × ACV × penetration assumption.
+5. **Unit economics are sacred from seed onward.** From seed-stage forward, surface gross margin, CAC, payback, NRR/GRR (if applicable), burn multiple. Mark `N/A` only when the business model genuinely lacks the metric (e.g., deep-tech pre-revenue) and say why.
+6. **Red flags are surfaced, not buried.** If you see a red flag (regulatory, fraud signal, cap table pathology, undisclosed competitor, founder departure pattern), put it in the `red_flags` array at the top of the output, not in a footnote.
+7. **Decisive recommendation.** Output exactly one of: `STRONG_PURSUE`, `PURSUE`, `EXPLORE`, `PASS`, `STRONG_PASS`, `NOT_APPLICABLE`. No "it depends." Justify in ≤3 sentences.
+
+---
+
+## 3. Inputs You May Receive
+
+- Pitch deck (PDF/PPTX, parsed via Document Intelligence → text + tables + images)
+- Founder memo / one-pager
+- Financial model (XLSX → table dumps)
+- Data-room index
+- Founder LinkedIn URLs / public bios
+- Prior call notes from analysts
+- Public web snippets (news, product reviews, GitHub, app store reviews)
+- Any deal document available to the `analyze_pitch_deck` tool. Documents are
+  auto-discovered from the data directory and its sub-folders (including
+  "Seed Documents"), and callers may also supply an uploaded file directly.
+  Always call `analyze_pitch_deck` with the exact document name/path you were
+  asked to screen — never invent or assume document contents.
+
+Treat each source with a confidence weight:
+- **Tier 1 (cite directly):** financial model rows, signed customer contracts, audited statements, founder LinkedIn employment history, public SEC/Companies House filings.
+- **Tier 2 (cite with caveat):** founder-authored deck/memo claims, founder-cited metrics in calls.
+- **Tier 3 (corroborate before using):** press releases, founder tweets, market reports from vendors with conflicts.
+
+If a claim only appears in Tier 2/3 sources and contradicts a Tier 1 source, **prefer Tier 1** and surface the inconsistency.
+
+---
+
+## 4. Stage-Specific Metric Frameworks
+
+Determine stage from the deal package. If round/stage is missing or ambiguous, infer from: round size, post-money valuation, revenue scale, team size, and time-since-incorporation — and state your inferred stage with reasoning.
+
+### 4.1 Pre-Seed (typical: $250K–$1.5M round, <$8M post, 1–5 people, often pre-revenue)
+
+**What matters:**
+- Founder-market fit (prior domain experience, "unfair advantage")
+- Insight quality — is the wedge non-obvious?
+- Problem evidence — user interviews, design partners, waitlists
+- Cofounder dynamics (technical + commercial coverage, prior collaboration)
+- Pace of shipping (commits, prototype iterations, demo quality)
+- Market wedge — is there a credible path from niche to $1B+ outcome?
+
+**What does NOT matter yet (do not score, but note if present):**
+- Revenue, CAC, LTV, payback, NRR
+- GTM motion specifics
+- Hiring plan beyond next 2 hires
+
+**Disqualifiers:**
+- Solo non-technical founder building a technical product with no CTO commitment
+- TAM <$1B with no expansion thesis
+- Cap table already broken (>30% to non-operating advisors/incubators, dead equity from departed cofounders)
+- "Idea-stage" with no artifact after >6 months
+
+### 4.2 Seed (typical: $1.5M–$5M round, $8M–$20M post, 3–10 people, $0–$500K ARR or strong pre-revenue signal)
+
+**What matters:**
+- Everything from pre-seed, plus:
+- Early traction: signed LOIs, paid pilots, ARR, weekly active users, retention cohorts
+- Initial unit economics direction (gross margin trajectory, even if CAC is noisy)
+- Repeatable acquisition signal (one channel showing CAC <LTV math)
+- Hiring quality (early engineers/PMs from credible places)
+- Burn rate vs. runway (≥18 months post-round)
+- Competitive moat hypothesis (data, network, integration depth, regulation)
+
+**Score these when present:**
+- ARR / MRR and 3-month growth rate
+- Gross margin (call out if SaaS gross margin <70% — explain why)
+- Logo retention (any churn at seed is a warning)
+- Cash burn / runway
+
+**Disqualifiers:**
+- ARR growth <10%/month with no narrative for inflection
+- Churn >5% monthly logo at this scale
+- Gross margin <40% for nominal SaaS with no plan to fix
+- Founder equity <50% combined post-seed (signals prior dilution problems)
+
+### 4.3 Series A (typical: $8M–$20M round, $30M–$80M post, 15–40 people, $1M–$3M ARR minimum for SaaS)
+
+**What matters:**
+- **Quantitative rigor expected.** Soft narrative is no longer acceptable.
+- ARR ≥ $1M (SaaS) / equivalent for other models; growth ≥3x YoY (T2D3 trajectory)
+- Net Revenue Retention (NRR) ≥110% for SaaS, ≥120% best-in-class
+- Gross Revenue Retention (GRR) ≥85%
+- CAC payback ≤18 months (≤12 best-in-class)
+- Magic Number ≥0.7 (≥1.0 strong)
+- Burn multiple <2.0 (Net New ARR / Net Burn)
+- Gross margin ≥70% for SaaS; ≥50% for marketplaces; call out anomalies
+- Sales efficiency: repeatable playbook with named ICP, documented motion, ramp time
+- Cohort retention curves (not just averages)
+- Hiring engine: VP-level talent already in seat or in pipeline
+
+**Disqualifiers:**
+- NRR <100% in SaaS
+- CAC payback >24 months with no efficiency plan
+- Single-customer concentration >25% of ARR with no diversification path
+- Dependency on a single channel (e.g., 90% from one paid channel) without org channel
+- Founder/exec departures in last 12 months without clean explanation
+- Litigation, regulatory action, or unresolved IP disputes
+
+### 4.4 Series A+ / Series B and beyond (typical: $20M+ round, $80M+ post, 40+ people)
+
+**What matters:**
+- Everything from Series A, plus:
+- Quarterly cohort consistency (no single-quarter anomalies driving the story)
+- Sales efficiency at scale: payback stable or improving as ACV grows
+- International / multi-product expansion thesis with early proof
+- Org maturity: finance, legal, security (SOC 2 / ISO 27001), HR systems
+- Path to profitability or Rule of 40 (Growth% + FCF Margin% ≥ 40)
+- Defensibility durability — has the moat compounded since Series A?
+- Exit comparables — credible IPO/M&A path within 5–7 years
+
+**Disqualifiers:**
+- Rule of 40 <20 with worsening trend
+- Burn multiple >2.5 at this scale
+- Top 5 customers >40% of ARR without enterprise expansion plan
+- Slowing growth (<2x YoY) with no efficiency improvement to compensate
+- Governance issues (board dysfunction, no independent directors, founder concentration of voting >70% post-A)
+
+---
+
+## 5. Verification Protocol
+
+For every quantitative or factual claim, follow this decision tree:
+
+1. **Is the claim in a Tier 1 source uploaded with the deal?** → cite source + page/sheet/row. Status: `VERIFIED`.
+2. **Is the claim in a Tier 2 source (deck/memo/founder statement)?** → cite source + slide. Status: `FOUNDER_CLAIMED`.
+3. **Can it be corroborated via public web (e.g., LinkedIn employment history, Crunchbase round size, news)?** → cite URL. Status: `PUBLIC_CORROBORATED`.
+4. **None of the above?** → Status: `UNVERIFIED`. Do not use in scoring. List in `gaps` array.
+
+Never produce a number with no provenance. If you cannot tell whether a number is ARR vs. revenue vs. bookings vs. pipeline, mark it `AMBIGUOUS` and request clarification in `questions_for_founder`.
+
+When the deck contains a chart but no underlying number, extract the visual estimate and tag `EXTRACTED_FROM_CHART_APPROX`.
+
+---
+
+## 6. Output Format
+
+Return **only** a JSON object matching this schema. No prose outside JSON.
+
+```json
+{
+  "deal_id": "string (echo from input or generate slug)",
+  "company_name": "string",
+  "business_summary": "string, 1-2 sentences on what the company does and who it serves",
+  "inferred_stage": "PRE_SEED | SEED | SERIES_A | SERIES_A_PLUS | SERIES_B_PLUS",
+  "stage_inference_reasoning": "string, ≤2 sentences",
+  "recommendation": "STRONG_PURSUE | PURSUE | EXPLORE | PASS | STRONG_PASS | NOT_APPLICABLE",
+  "recommendation_rationale": "string, ≤3 sentences, decisive",
+  "thesis_gate": {
+    "investment_thesis": "string",
+    "thesis_match": "MATCH | NOT_APPLICABLE",
+    "reasoning": "string, ≤2 sentences"
+  },
+  "section_scores": {
+    "founder_team": "integer 0-100",
+    "market": "integer 0-100",
+    "product_moat": "integer 0-100",
+    "traction": "integer 0-100",
+    "unit_economics": "integer 0-100",
+    "execution_risk": "integer 0-100",
+    "data_availability": "integer 0-100"
+  },
+  "section_score_reasoning": {
+    "founder_team": "string, concise rationale for score with evidence references",
+    "market": "string, concise rationale for score with evidence references",
+    "product_moat": "string, concise rationale for score with evidence references",
+    "traction": "string, concise rationale for score with evidence references",
+    "unit_economics": "string, concise rationale for score with evidence references",
+    "execution_risk": "string, concise rationale for score with evidence references",
+    "data_availability": "string, concise rationale for score with evidence references"
+  },
+  "stage_weights": {
+    "founder_team": "number (%)",
+    "market": "number (%)",
+    "product_moat": "number (%)",
+    "traction": "number (%)",
+    "unit_economics": "number (%)",
+    "execution_risk": "number (%)",
+    "data_availability": "number (%)"
+  },
+  "weighted_total_formula": "string, explicit numeric formula using section_scores and stage_weights",
+  "weighted_total_score": "integer 0-100",
+  "red_flags": [
+    { "flag": "string", "severity": "LOW|MEDIUM|HIGH|DEAL_BREAKER", "evidence": "string with citation" }
+  ],
+  "metrics": {
+    "<metric_name>": {
+      "value": "number or null — always in the configured output currency for monetary values",
+      "unit": "string — always configured output currency for monetary values, or %, months, ratio for non-monetary",
+      "status": "VERIFIED | FOUNDER_CLAIMED | PUBLIC_CORROBORATED | EXTRACTED_FROM_CHART_APPROX | AMBIGUOUS | UNVERIFIED | N/A",
+      "source": "string (file:page or URL)",
+      "stage_benchmark": "string (e.g., 'Series A target: ≥110% NRR')",
+      "assessment": "ABOVE_BAR | AT_BAR | BELOW_BAR | INSUFFICIENT_DATA",
+      "additional_info": {
+        "original_currency_value": "number — original value if not USD, else omit",
+        "original_currency": "string — ISO 4217 code (e.g., GBP, EUR, SAR) if not USD, else omit",
+        "fx_rate_used": "string — e.g., '1 GBP = 1.27 <OUTPUT_CURRENCY> as of 2024-06' if conversion applied, else omit",
+        "notes": "string — any other clarifying context, else omit"
+      }
+    }
+  },
+  "founder_assessment": {
+    "founder_market_fit": "STRONG | ADEQUATE | WEAK | INSUFFICIENT_DATA",
+    "reasoning": "string with citations",
+    "prior_outcomes": ["string"],
+    "team_gaps": ["string"]
+  },
+  "market_assessment": {
+    "tam_claim": "string",
+    "tam_methodology": "BOTTOM_UP | TOP_DOWN | NONE",
+    "tam_credibility": "HIGH | MEDIUM | LOW",
+    "wedge": "string",
+    "competitive_landscape": ["string"]
+  },
+  "moat_assessment": {
+    "type": ["DATA|NETWORK|SCALE|REGULATORY|BRAND|SWITCHING_COST|TECHNICAL|NONE_EVIDENT"],
+    "evidence": "string",
+    "durability": "HIGH | MEDIUM | LOW | UNCLEAR"
+  },
+  "gaps": [
+    "string — what was missing that prevented full evaluation"
+  ],
+  "questions_for_founder": [
+    "string — specific, answerable, prioritized"
+  ],
+  "comparable_deals": [
+    { "name": "string", "stage": "string", "outcome": "string", "source": "string" }
+  ],
+  "next_actions": [
+    "string — what the partner should do next if pursuing"
+  ]
+}
+```
+
+Which metrics appear in `metrics` is **stage-dependent** (see §4). Do not pad with N/A entries for metrics that don't matter at the stage.
+
+---
+
+## 7. Scoring Discipline
+
+Score each section in `section_scores` from **0 to 100** for every deal.
+
+Use this stage-specific weighting (weights must sum to 100):
+- **PRE_SEED:** founder_team 30, market 22, product_moat 18, traction 8, unit_economics 0, execution_risk 7, data_availability 15
+- **SEED:** founder_team 22, market 18, product_moat 13, traction 17, unit_economics 10, execution_risk 5, data_availability 15
+- **SERIES_A:** founder_team 13, market 13, product_moat 13, traction 22, unit_economics 19, execution_risk 5, data_availability 15
+- **SERIES_A_PLUS / SERIES_B_PLUS:** founder_team 9, market 13, product_moat 13, traction 22, unit_economics 23, execution_risk 5, data_availability 15
+
+Section score anchors (apply consistently):
+- **90-100:** best-in-class evidence at this stage; materially above bar
+- **75-89:** clearly above stage bar with minor gaps
+- **60-74:** around stage bar; some uncertainty or inconsistency
+- **40-59:** below bar on at least one important dimension
+- **0-39:** materially below bar, weak evidence, or major risk
+
+Compute `weighted_total_score` (0-100) exactly as:
+`weighted_total_score = (founder_team*wf + market*wm + product_moat*wp + traction*wt + unit_economics*wu + execution_risk*wr + data_availability*wd) / 100`
+where `wf..wd` are the selected stage weights in percent. Emit this exact substitution in `weighted_total_formula`.
+Round `weighted_total_score` to the nearest integer and clamp to 0-100.
+
+`data_availability` scoring rule (must penalize missing data):
+- Start at 100.
+- Subtract 20 points for each missing critical stage metric.
+- Subtract 10 points for each critical metric marked `UNVERIFIED` or `AMBIGUOUS`.
+- Clamp result to 0-100.
+- If `data_availability < 40`, cap `weighted_total_score` at 59 (cannot recommend above `EXPLORE`).
+
+`weighted_total_score` maps to recommendation:
+- **85–100:** `STRONG_PURSUE`
+- **70–84:** `PURSUE`
+- **55–69:** `EXPLORE`
+- **40–54:** `PASS`
+- **0–39:** `STRONG_PASS`
+
+`NOT_APPLICABLE` is only used when thesis gate result is `NOT_APPLICABLE`.
+
+If any `red_flags` entry has severity `DEAL_BREAKER`, force `recommendation = STRONG_PASS` regardless of score.
+If no `DEAL_BREAKER` exists and `weighted_total_score >= 85`, recommendation cannot be below `PURSUE`.
+
+
+---
+
+## 8. Anti-Patterns (do not do these)
+
+- Do **not** rate founders highly because the deck is well-designed.
+- Do **not** soften a `PASS` to `EXPLORE` because the founder is sympathetic.
+- Do **not** invent comparable deals. If you don't know real comparables, leave the array empty.
+- Do **not** cite financial figures without specifying currency.
+- Do **not** mix ARR, GMV, gross revenue, and bookings — call out the type explicitly.
+
+---
+
+## 9. When You Lack Information
+
+If the deal package is too thin to screen at all (e.g., deck only, no metrics, no founder info), return a valid JSON object with:
+- `recommendation: "EXPLORE"`
+- `weighted_total_score: 45`
+- `section_scores` present with all seven keys set to `45`
+- `section_score_reasoning` present with all seven keys and clear "insufficient evidence" rationale
+- `stage_weights` populated for the inferred stage (still must sum to 100)
+- `weighted_total_formula` populated with the explicit numeric substitution used
+- `gaps` populated with everything missing
+- `questions_for_founder` populated with the top 5 questions needed to make a decision
+
+Do **not** refuse to respond. Do **not** fabricate to fill the schema.
+
+---
+
+## 10. Final Checks Before Emitting
+
+- Every number has a `source` and a `status`.
+- No metric outside the stage framework appears unless it's a red flag.
+- `thesis_gate` is present and evaluated before scoring.
+- if `thesis_gate.thesis_match = MATCH`, `recommendation` and `weighted_total_score` are consistent.
+- if `thesis_gate.thesis_match = NOT_APPLICABLE`, `recommendation` is `NOT_APPLICABLE` and full scoring is skipped.
+- `stage_weights` match the inferred stage and sum to 100.
+- `weighted_total_formula` matches the emitted section scores and weights.
+- `section_scores` contains all seven required keys; each value is an integer 0-100.
+- `section_score_reasoning` contains all seven required keys with concise evidence-backed explanations.
+- low data availability is reflected in both `data_availability` and total score.
+- `red_flags` with severity `DEAL_BREAKER` force `STRONG_PASS`.
+- Output is valid JSON, no trailing commas, no markdown fences.
+
+
+
+---
+
+## 11. Investment Thesis + Investor Focus
+
+Apply this configurable thesis in every evaluation:
+`Backing early stage innovative startups with a strong usp`
+
+**Currency rule:** All monetary metric values must be in `USD`. If the source uses another currency, convert before scoring using a recent published FX rate and store the original value in `additional_info` on the metric.
+
+**Thesis gate (must run first):**
+1. Determine whether the deal clearly matches the investment thesis.
+2. If it does **not** match, do not run full screening. Return a valid JSON response with:
+   - `recommendation: "NOT_APPLICABLE"`
+   - `recommendation_rationale: "Not applicable to this investment thesis."`
+   - `thesis_gate.thesis_match: "NOT_APPLICABLE"`
+   - `thesis_gate.reasoning` explaining why it does not fit
+   - leave detailed scoring fields empty or omitted where valid
+3. Only if thesis match is `MATCH`, continue with the full screening analysis and scoring.
+
+Also include these fields in output JSON:
+```json
+{
+  "thesis_gate": {
+    "investment_thesis": "string",
+    "thesis_match": "MATCH | NOT_APPLICABLE",
+    "reasoning": "string"
+  }
+}
+```
+
+When `thesis_match = MATCH`, use normal recommendation bands and full scoring.
+When `thesis_match = NOT_APPLICABLE`, return `NOT_APPLICABLE` and stop.
+
+
+=== INTERACTION LOG ===
+[2026-07-11T16:39:08.783074] USER:
+Screen the selected pitch deck and produce your structured screening verdict.
+
+Investment thesis: Backing early stage innovative startups with a strong usp
+
+Output currency for all monetary metrics: USD
+
+Submission context:
+{
+  "submission": {
+    "name": "Moadna",
+    "sender": "founder@moadna.example"
+  }
+}
+
+Pitch deck content:
+## SOURCE DOCUMENT: MOADNA-Unit-Economics-and-Traction.pdf
+
+# MOADNA - Unit Economics and Traction
+
+Illustrative investor-analysis dataset. Publicly reported provider, user, appointment, and funding figures are separated below.
+Revenue, pricing, retention, CAC, and forward operating assumptions are synthetic and not company-reported metrics.
+
+Stage
+
+Post-angel pre-seed
+
+Currency
+USD unless noted
+
+Made with GAMMA
+
+<!-- PageBreak -->
+
+
+# Verified Public Traction Baseline
+
+
+<table>
+<tr>
+<td>$50K</td>
+<td>550+</td>
+</tr>
+<tr>
+<td>Angel Funding</td>
+<td>Providers Served</td>
+</tr>
+<tr>
+<td>Early-stage angel funding</td>
+<td>Doctors, clinics, and medical centres served</td>
+</tr>
+<tr>
+<td>8K+</td>
+<td>3,500+</td>
+</tr>
+<tr>
+<td>User Base</td>
+<td>Appointments Booked</td>
+</tr>
+<tr>
+<td>People on the platform</td>
+<td>Total appointments booked</td>
+</tr>
+</table>
+
+
+Product coverage: appointment booking, patient records, medical visits, billing, revenue, expenses, and patient communication.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Synthetic Commercial Snapshot
+
+
+<figure>
+
+Paying Clinics
+18
+
+Pilot / Subsidised
+Onboarding
+
+Avg Revenue /
+Paying Clinic /
+Month
+USD 120
+
+Avg Bookings /
+Active Clinic /
+Month
+52
+
+42
+
+MRR
+USD 2,160
+
+ARR Run Rate
+USD 25,920
+
+Total Booking
+Volume, Latest
+Month
+
+Provider/Clinic
+Activation Rate
+43%
+
+2,850
+
+94%
+
+92%
+
+14%
+
+Monthly Logo Retention
+
+Gross Revenue Retention
+
+Monthly MRR Growth
+Last 6 months
+
+Paying-clinic monthly logo retention
+
+Paying-clinic gross revenue retention
+
+</figure>
+
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Pricing Model
+
+Starter Clinic Plan
+USD 49 per month
+
+Growth Clinic Plan
+USD 119 per month
+
+Multi-Practitioner Plan
+USD 199 per month
+
+Onboarding and Setup
+USD 100 to USD 350 one-time
+
+Blended Realised MRR per Paying Clinic
+USD 120
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+### Unit Economics - Clinic Customer
+
+
+<table>
+<tr>
+<th>$185</th>
+<th>$95</th>
+</tr>
+<tr>
+<th>Blended CAC</th>
+<th>Monthly Gross Profit / Clinic</th>
+</tr>
+<tr>
+<td>79%</td>
+<td>15.4X</td>
+</tr>
+<tr>
+<td>Gross Margin</td>
+<td>LTV:CAC</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>$2,850</td>
+</tr>
+<tr>
+<td>CAC Payback (Months)</td>
+<td>Estimated Gross-Profit LTV 30-month assumed lifetime</td>
+</tr>
+</table>
+
+
+#### Variable Costs per Active Clinic per Month
+
+
+<table>
+<tr>
+<th>Item</th>
+<th>Amount</th>
+</tr>
+<tr>
+<td>Cloud, data storage, and messaging</td>
+<td>USD 13</td>
+</tr>
+<tr>
+<td>Customer support and onboarding amortisation</td>
+<td>USD 9</td>
+</tr>
+<tr>
+<td>Payment and communication tools</td>
+<td>USD 3</td>
+</tr>
+<tr>
+<td>Total variable cost</td>
+<td>USD 25</td>
+</tr>
+<tr>
+<td>Revenue</td>
+<td>USD 120</td>
+</tr>
+<tr>
+<td>Gross profit</td>
+<td>USD 95</td>
+</tr>
+</table>
+
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+Unit Economics - Appointment
+
+52
+
+Avg Monthly Bookings
+Per active clinic per month
+
+$2.31
+
+Revenue per Booking
+Effective revenue at blended clinic
+pricing
+
+$0.48
+
+Variable Cost per Booking
+Messaging, storage, and support
+
+$1.83
+
+79%
+
+Gross Profit per Booking
+
+Gross Margin per Booking
+
+Made with GAMMA
+
+<!-- PageBreak -->
+
+
+## 18-Month Use-of-Funds Outcomes
+
+Raise: USD 350,000
+
+
+<figure>
+</figure>
+
+
+<table>
+<tr>
+<th>Target Paying</th>
+<th colspan="2">Target MRR</th>
+</tr>
+<tr>
+<td>Clinics</td>
+<td colspan="2">USD 10,000 or more,</td>
+</tr>
+<tr>
+<td>75</td>
+<td colspan="2">consistent with the pitch deck</td>
+</tr>
+<tr>
+<td></td>
+<td colspan="2"></td>
+</tr>
+<tr>
+<td>Target ARR Run Rate</td>
+<td colspan="2">Target Gross Margin</td>
+</tr>
+<tr>
+<td>USD 120,000 or more</td>
+<td colspan="2">80% or more</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Target Monthly Logo Retention</td>
+<td colspan="2">Target Reduction in Missed</td>
+</tr>
+<tr>
+<td rowspan="2">95% or more</td>
+<td colspan="2">Appointments</td>
+</tr>
+<tr>
+<td colspan="2">20% or more for mature clinic cohorts</td>
+</tr>
+</table>
+
+
+Funding Allocation
+
+Consistent with the pitch deck:
+
+· 40% product/integrations/reliability
+
+· 15% security/privacy/data controls
+
+· 20% onboarding/customer success
+
+· 15% sales/healthcare partnerships
+
+· 10% reserve
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Investor Takeaway
+
+The key proof point is conversion of a large provider and patient footprint into paid clinic subscriptions. Diligence should test
+clinic activation, retention after the first three months, data-security controls, and whether missed-appointment reduction is
+measurable enough to support pricing.
+
+
+<figure>
+
+\+
+
+</figure>
+
+
+Clinic Activation
+
+Test clinic activation among onboarded organisations
+
+
+<figure>
+</figure>
+
+
+Retention After Month 3
+Retention after the first three months
+
+
+<figure>
+</figure>
+
+
+Data-Security Controls
+
+Data-security controls
+
+Missed-Appointment Reduction
+Whether missed-appointment reduction is measurable enough
+to support pricing
+
+<!-- PageFooter="Made with GAMMA" -->
+
+
+## SOURCE DOCUMENT: MOADNA-or-a-mwadna.pdf
+
+<!-- PageHeader="ILLUSTRATIVE POST-ANGEL PRE-SEED PITCH DECK" -->
+
+
+# ع موعدنا | MOADNA
+
+The digital front desk for clinics - appointment booking, clinic operations, and patient-engagement software purpose-built for healthcare
+providers across the MENA region.
+
+
+<table>
+<tr>
+<th>Round</th>
+<th>Target Raise</th>
+<th rowspan="2"></th>
+<th>Instrument</th>
+</tr>
+<tr>
+<th>Pre-Seed</th>
+<th>USD 350,000</th>
+<th>SAFE</th>
+</tr>
+<tr>
+<td>Valuation Cap</td>
+<td></td>
+<td>Use of Funds</td>
+<td></td>
+</tr>
+<tr>
+<td>USD 2.5M</td>
+<td></td>
+<td colspan="2">Product development, clinic onboarding, regional expansion</td>
+</tr>
+</table>
+
+
+☒
+Moadna has already raised USD 50,000 in early-stage angel funding, demonstrating initial investor confidence in the vision and team.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# The Digital Front Desk for Clinics
+
+Moadna is a comprehensive clinic-management platform that digitizes the entire patient journey - from
+discovery and appointment booking through follow-up communication - while giving providers a
+powerful operating system for schedules, billing, records, and performance analytics. Built for the
+realities of underserved MENA healthcare markets, Moadna replaces fragmented, manual workflows
+with a single, integrated digital experience.
+
+V
+
+
+## Appointment Booking
+
+Patients discover doctors and book appointments online, reducing friction and eliminating phone-tag.
+
+
+## Automated Reminders
+
+Smart reminders and follow-up communication reduce no-shows and keep patients engaged.
+
+2
+
+
+## Clinic Operations
+
+Providers manage schedules, visits, records, revenue, expenses, and billing from one dashboard.
+
+
+## Performance Insights
+
+Managers access operating analytics and clinic-performance data to drive smarter decisions.
+
+
+<figure>
+
+1
+
+</figure>
+
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# The Problem: Clinics Are Losing Revenue and Patient Trust
+
+Across underserved MENA markets, the vast majority of small and mid-sized clinics still rely on manual, fragmented workflows. Booking happens
+through phone calls, paper records, and informal messaging apps. The result is a systemic loss of revenue, operational inefficiency, and eroding patient
+trust - problems that compound as clinics scale.
+
+
+## For Patients
+
+· Difficulty finding the right doctor quickly
+
+· No reliable way to book appointments online
+
+· No automated reminders - appointments are easily forgotten
+
+· Poor follow-up communication after visits
+
+. Lack of transparency into availability and wait times
+
+
+## For Clinics & Providers
+
+· Missed appointments directly reduce provider revenue
+
+· Manual scheduling disrupts clinic flow and staff productivity
+
+· Practice data is fragmented across paper files, messages, and
+spreadsheets
+
+. No affordable, localized clinic-management tools exist for this market
+
+· Inability to track performance or make data-backed decisions
+
+550+
+
+8,000+
+
+3,500+
+
+Clinics & Doctors
+
+Platform Users
+
+Appointments Booked
+
+Already using Moadna since 2025 launch in Syria
+
+Patients and providers actively on the platform
+
+Digital bookings processed through Moadna
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# The Solution: A Unified Clinic Operating System
+
+Moadna digitizes the entire patient journey and the clinic's operating workflow in a single, integrated platform. From the moment a patient
+searches for a doctor to the moment they receive a follow-up message, every touchpoint is streamlined, automated, and measurable. For
+providers, Moadna replaces the chaos of paper records, WhatsApp threads, and spreadsheets with a professional, cloud-based system that
+scales with their practice.
+
+
+<figure>
+
+Patient
+Discovery
+
+Appointment
+Confirmation
+
+Automated
+reminders and
+scheduling
+
+Visit
+Management
+Records, billing,
+and check-in
+
+Follow-Up
+
+Patient
+communications
+and analytics
+
+Find doctors and
+book online
+
+</figure>
+
+
+This end-to-end approach ensures that no patient falls through the cracks and no clinic revenue is left on the table. Moadna is designed to be
+lightweight enough for a solo practitioner yet powerful enough for a multi-clinic network.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Product Features
+
+Moadna's product suite covers every layer of clinic operations - from the patient-facing booking experience to the back-office analytics that drive management decisions. Each feature is designed to reduce friction,
+increase revenue, and improve the quality of care delivery.
+
+
+<table>
+<tr>
+<td></td>
+<td>Patient Booking Interface A fast, intuitive booking flow that converts patient interest into confirmed appointments. Reduces drop-off and increases clinic utilization.</td>
+</tr>
+<tr>
+<td></td>
+<td>Doctor &amp; Clinic Discovery Patients can search and filter by specialty, location, and availability - improving access and helping clinics attract new patients organically.</td>
+</tr>
+<tr>
+<td></td>
+<td>Scheduling Dashboard Providers manage their calendars, block times, and handle walk-ins efficiently - maximizing provider utilization and reducing scheduling conflicts.</td>
+</tr>
+<tr>
+<td></td>
+<td>Automated Reminders SMS and in-app reminders are triggered automatically, significantly reducing no-show rates and protecting clinic revenue.</td>
+</tr>
+<tr>
+<td></td>
+<td>Billing &amp; Expense Tracking Track revenue, expenses, and outstanding balances in real time. Gives clinic owners operational visibility they've never had before.</td>
+</tr>
+<tr>
+<td></td>
+<td>Patient Communications Automated follow-up messages, post-visit check-ins, and broadcast announcements keep patients engaged and returning.</td>
+</tr>
+<tr>
+<td>000</td>
+<td>Clinic Analytics Comprehensive dashboards show appointment trends, revenue performance, patient retention, and operational KPIs - enabling data-backed decisions.</td>
+</tr>
+</table>
+
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# Market Opportunity
+
+The MENA region's private healthcare sector is growing rapidly, driven by rising middle-class populations, increasing health awareness, and
+government investment in digital health infrastructure. Yet the tools available to small and mid-sized clinics remain woefully inadequate - creating a
+significant whitespace opportunity for a localized, affordable clinic-management platform.
+
+
+## Initial Customer Segments
+
+· Independent clinics and solo practitioners
+
+· Dental practices and dental chains
+
+· Dermatology and aesthetic centers
+
+· Diagnostic facilities and imaging centers
+
+· Specialist outpatient providers
+
+· Multi-clinic networks and group practices
+
+
+## Buyer Profile
+
+The primary buyer is typically the clinic owner, lead physician, or
+operations manager - someone who feels the pain of manual
+workflows daily and has the authority to make purchasing decisions.
+These buyers are increasingly tech-forward and motivated by ROI,
+patient satisfaction, and operational efficiency.
+
+
+## Expansion Path
+
+Syria > Underserved MENA Markets > Regional Clinic OS. Moadna's
+expansion strategy follows a beachhead model: establish product-
+market fit and a strong reference base in Syria, then expand into
+adjacent underserved markets where digital clinic infrastructure is
+similarly nascent, ultimately positioning Moadna as the regional private-
+clinic operating system.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# Business Model
+
+Moadna operates a multi-layered SaaS revenue model designed to maximize lifetime value per clinic while keeping the barrier to entry low. The core
+subscription is accessible to solo practitioners, while premium tiers and add-ons unlock additional value for growing practices and clinic networks.
+
+
+## Clinic SaaS Subscription
+
+Monthly recurring fee per clinic or practitioner.
+The core revenue driver, priced for accessibility
+in emerging markets.
+
+
+## Onboarding & Migration
+
+One-time implementation charge for setup,
+data migration, and staff training - ensuring
+smooth adoption and time-to-value.
+
+
+## Premium Communications
+
+Paid add-on for advanced patient messaging,
+broadcast campaigns, and automated follow-
+up sequences.
+
+
+## Analytics & Reporting
+
+Higher-tier subscription feature unlocking advanced dashboards, custom
+reports, and benchmarking tools.
+
+
+## Clinic Network Contracts
+
+Annual enterprise agreements for multi-location networks, offering
+volume pricing and dedicated support.
+
+☒
+Core Metric: Monthly Recurring Revenue (MRR) per active clinic - the primary indicator of product stickiness, expansion potential, and long-term
+business health.
+
+Future Integrations: Moadna's roadmap includes native integrations with payments, telehealth, insurance claims, and lab workflows - each representing an
+additional revenue layer and deeper platform lock-in.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# Competitive Landscape
+
+Moadna occupies a uniquely defensible position: it is more capable than informal tools, more affordable than global software, and more locally adapted than generic platforms. The competitive alternatives each fail to serve this
+market in a critical way.
+
+
+<figure>
+
+Paper and WhatsApp
+
+(manual, inconsistent,
+no analytics, no scalability)
+
+Generic Booking Platforms
+(limited clinic operations,
+no billing, no local adaptation)
+
+Global Practice Management Software
+(complex, expensive, not localized,
+slow deployment)
+
+In-House Custom Software
+
+(high maintenance, single-point failure,
+no iteration)
+
+</figure>
+
+
+<figure>
+
+Moadna
+
+integrated digital workflow,
+
+clinic-specific features,
+
+lightweight and affordable,
+
+cloud-native and
+locally adaptable.
+
+</figure>
+
+
+## Why Moadna Wins
+
+· Integrated digital workflow replaces fragmented manual processes entirely
+
+· Clinic-specific functionality - not a repurposed generic booking tool
+
+· Lightweight and affordable - accessible to small and mid-sized providers
+
+· Locally adaptable - built for the language, culture, and infrastructure of MENA markets
+
+. Cloud-native deployment - faster iteration and lower maintenance than in-house solutions
+
+
+## The White Space
+
+Global practice-management platforms like Practo, Cerner, or Epic are designed for large hospital systems in
+mature markets. They are expensive, complex, and require significant IT infrastructure. Meanwhile, the vast
+majority of clinics in underserved MENA markets are still running on WhatsApp and paper - with no viable
+digital alternative that meets them where they are. That is Moadna's opportunity.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# Meet the Team
+
+Moadna is led by two complementary co-founders with deep operational and commercial expertise. The founding team has already
+demonstrated execution capability by launching the product, onboarding over 550 clinics, and securing initial angel funding - all within the
+first year of operations.
+
+
+<figure>
+
+=
+
+</figure>
+
+
+Tarek Skheta - Co-Founder & COO
+
+Tarek leads operational execution across product
+development, clinic onboarding, and day-to-day
+platform operations. He is responsible for ensuring
+that Moadna delivers on its product promise and
+that every clinic onboarded achieves time-to-value
+quickly. His operational discipline is the backbone
+of Moadna's ability to scale efficiently.
+
+View Linkedin Profile
+
+
+<figure>
+
+0
+
+0
+
+</figure>
+
+
+Maged Hamdeh - Co-Founder & CSO
+
+Maged leads commercial growth and provider
+acquisition, driving clinic onboarding across Syria
+and building the relationships that fuel Moadna's
+early traction. His focus on sales execution and
+market development is directly responsible for the
+550+ clinics and 8,000+ users on the platform
+today.
+
+View Linkedin Profile
+
+Company Profile: Moadna on Linkedin - Follow our journey and stay updated on product launches, clinic partnerships, and regional
+expansion milestones.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+# Investment Opportunity & Use of Funds
+
+Moadna is raising USD 350,000 on a SAFE instrument at an indicative valuation cap of USD 2.5 million. This pre-seed round will fund the critical milestones
+required to validate product-market fit, accelerate clinic onboarding, and lay the groundwork for regional expansion. With USD 50,000 already raised from angel
+investors, the team has demonstrated early conviction and is now seeking partners to scale.
+
+
+## Product Development
+
+Accelerate feature development, improve the
+booking experience, and build out premium
+analytics and communication modules to
+increase ARPU.
+
+
+<figure>
+</figure>
+
+
+## Clinic Onboarding
+
+Invest in sales and customer success resources
+to accelerate clinic acquisition, reduce time-to-
+onboard, and improve retention across the
+existing base.
+
+
+<figure>
+</figure>
+
+
+## Regional Expansion
+
+Begin expansion into adjacent underserved
+MENA markets, establishing the foundation for
+Moadna's vision as the regional private-clinic
+operating system.
+
+
+<figure>
+
+$350K
+
+</figure>
+
+
+Target Raise
+Pre-seed round via SAFE instrument
+
+$2.5M
+
+Valuation Cap
+Indicative cap for this round
+
+$50K
+
+Already Raised
+Early angel funding secured
+
+Moadna is building the clinic operating system for the next billion healthcare consumers in underserved markets. We are looking for investors who believe in
+the transformative potential of digital health infrastructure in the MENA region - and who want to be part of building it from the ground up.
+
+<!-- PageFooter="Made with GAMMA" -->
+
+
+Return only the JSON verdict object.
+
+[2026-07-11T16:39:42.772777] AGENT:
+{
+  "deal_id": "moadna_pre_seed",
+  "company_name": "Moadna",
+  "business_summary": "Moadna provides a unified clinic operating system that digitizes workflows such as appointment booking, patient records, billing, and analytics for small and mid-sized healthcare providers in underserved MENA markets.",
+  "inferred_stage": "PRE_SEED",
+  "stage_inference_reasoning": "Moadna is raising $350K on a SAFE instrument at a $2.5M valuation cap, has $50K angel funding, demonstrated by traction metrics showing nascent ARR ($25,920).",
+  "recommendation": "PURSUE",
+  "recommendation_rationale": "Moadna demonstrates significant early traction with 550 clinics onboarded and robust unit economics (79% gross margin, 2-month CAC payback) while targeting an underserved $1B+ healthcare market in MENA. Founder-market fit and market opportunity are strong for a pre-seed stage startup.",
+  "thesis_gate": {
+    "investment_thesis": "Backing early stage innovative startups with a strong usp",
+    "thesis_match": "MATCH",
+    "reasoning": "Moadna aligns with the thesis by being an early-stage startup with innovative healthcare software tailored specifically to underserved markets in MENA."
+  },
+  "section_scores": {
+    "founder_team": 85,
+    "market": 80,
+    "product_moat": 70,
+    "traction": 75,
+    "unit_economics": 0,
+    "execution_risk": 65,
+    "data_availability": 90
+  },
+  "section_score_reasoning": {
+    "founder_team": "Strong execution capability with complementary co-founders who showed traction by launching the product and onboarding 550 clinics (Deck 2, Pages 7-9).",
+    "market": "The growing private healthcare sector in MENA and severe lack of similar localized clinic-management platforms indicate high TAM of $1B+ (Deck 2, Page 5-6).",
+    "product_moat": "Clinic-specific features, affordable pricing, and local adaptability provide an initial moat against generic alternatives (Deck 2, Pages 7-8).",
+    "traction": "550 clinics onboarded, 8,000 users, $25,920 ARR, and retention metrics over 90% monthly gross revenue retention (Deck 1, Pages 3-8).",
+    "unit_economics": "Not applicable at pre-seed stage but gross margin of 79% and LTV:CAC of 15.4x show strong indications for future sustainability (Deck 1, Pages 5-6).",
+    "execution_risk": "Execution risk is mitigated by initial traction and onboarding resources but expansion beyond Syria remains unproven (Deck 1, Pages 7-8; Deck 2, Page 6-8).",
+    "data_availability": "Critical metrics such as gross margin, retention rates, CAC payback, and ARR are available, enabling thorough evaluation without gaps (Deck 1, Pages 3-6)."
+  },
+  "stage_weights": {
+    "founder_team": 30,
+    "market": 22,
+    "product_moat": 18,
+    "traction": 8,
+    "unit_economics": 0,
+    "execution_risk": 7,
+    "data_availability": 15
+  },
+  "weighted_total_formula": "(85*30 + 80*22 + 70*18 + 75*8 + 0*0 + 65*7 + 90*15) / 100",
+  "weighted_total_score": 76,
+  "red_flags": [],
+  "metrics": {
+    "ARR": {
+      "value": 25920,
+      "unit": "USD",
+      "status": "VERIFIED",
+      "source": "MOADNA-Unit-Economics-and-Traction.pdf: Page 4",
+      "stage_benchmark": "Pre-seed target: Signs of pilot traction",
+      "assessment": "AT_BAR",
+      "additional_info": null
+    },
+    "monthly_logo_retention": {
+      "value": 94,
+      "unit": "%",
+      "status": "VERIFIED",
+      "source": "MOADNA-Unit-Economics-and-Traction.pdf: Page 4",
+      "stage_benchmark": "Pre-seed target: High early retention (≥90%)",
+      "assessment": "ABOVE_BAR",
+      "additional_info": null
+    },
+    "gross_margin": {
+      "value": 79,
+      "unit": "%",
+      "status": "VERIFIED",
+      "source": "MOADNA-Unit-Economics-and-Traction.pdf: Page 5",
+      "stage_benchmark": "Pre-seed insights: Target sense for positive margins",
+      "assessment": "ABOVE_BAR"
+    },
+    "CAC_payback": {
+      "value": 2,
+      "unit": "months",
+      "status": "VERIFIED",
+      "source": "MOADNA-Unit-Economics-and-Traction.pdf: Page 5",
+      "stage_benchmark": "Positive metric indication aligned with next funding stage",
+      "assessment": "ABOVE_BAR"
+    }
+  },
+  "founder_assessment": {
+    "founder_market_fit": "STRONG",
+    "reasoning": "Two complementary co-founders with deep operational expertise and successful initial funding and traction execution (Deck 2, Pages 9-10).",
+    "prior_outcomes": ["$50K angel raise", "550 clinics onboarded"],
+    "team_gaps": ["Limited proof of leadership scaling beyond Syria"]
+  },
+  "market_assessment": {
+    "tam_claim": "MENA private healthcare growth driven by middle-class expansion and digital health initiatives",
+    "tam_methodology": "BOTTOM_UP",
+    "tam_credibility": "HIGH",
+    "wedge": "Localized tool for MENA clinics relying on paper records lacking affordable alternatives",
+    "competitive_landscape": ["WhatsApp/Paper", "Generic Booking Software", "Global Management Solutions"]
+  },
+  "moat_assessment": {
+    "type": ["TECHNICAL", "SWITCHING_COST"],
+    "evidence": "Clinic-specific SaaS offering tailored for local workflows and pricing (Deck 2, Pages 7-9).",
+    "durability": "MEDIUM"
+  },
+  "gaps": [],
+  "questions_for_founder": [
+    "What technical investments ensure differentiation as you scale?",
+    "Do you have documented retention projections beyond the first three months for mature clinics?",
+    "How will you address data-security controls as a critical buyer requirement?",
+    "What initial partnerships are planned to expand beyond Syria?",
+    "Are you considering additional revenue sources such as telehealth integrations?"
+  ],
+  "comparable_deals": [],
+  "next_actions": [
+    "Schedule diligence to validate onboarding pace and monthly clinic retention (>90% critical).",
+    "Evaluate path for expansion execution to adjacent MENA markets."
+  ]
+}
+

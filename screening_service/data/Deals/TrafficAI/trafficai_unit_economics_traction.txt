@@ -1,0 +1,56 @@
+TRAFFICAI — UNIT ECONOMICS AND TRACTION
+Synthetic educational dataset. TrafficAI is a fictional company concept; all figures, team, customers, traction, and economics are simulated.
+Stage: Pre-seed
+Currency: QAR
+
+1. CURRENT TRACTION SNAPSHOT
+- Paid pilots signed: 2
+- Active proof-of-concept sites: 3
+- Annual contract converted: 0
+- Pilot revenue recognised to date: QAR 90,000
+- Monthly recurring pilot revenue, latest month: QAR 15,000
+- Qualified venue pipeline: 14
+- Pilot-to-commercial conversion target: 50%
+- Measured queue-time reduction in pilot simulations: 18%
+- Operations-alert response-time improvement in pilot simulations: 31%
+
+2. PRICING MODEL
+- Pilot package: QAR 30,000 for 12 weeks
+- Standard implementation: QAR 60,000 per site
+- Standard SaaS subscription: QAR 8,000 per site per month
+- Predictive analytics add-on: QAR 3,000 per site per month
+- Blended mature monthly revenue per venue: QAR 9,500
+
+3. UNIT ECONOMICS — VENUE CUSTOMER
+- Blended CAC: QAR 21,000
+- Average sales cycle: 4.5 months
+- Implementation revenue: QAR 60,000
+- Monthly recurring revenue per venue: QAR 9,500
+- Monthly variable cost per venue: QAR 2,850
+- Gross margin on recurring revenue: 70%
+- Monthly recurring gross profit per venue: QAR 6,650
+- Assumed customer lifetime: 36 months
+- Recurring gross-profit LTV: QAR 239,400
+- LTV:CAC: 11.4x
+- CAC payback including implementation gross profit: 2.8 months
+- CAC payback excluding implementation revenue: 3.2 months
+
+4. SITE-LEVEL COST BUILD
+- Edge processing and cloud compute: QAR 1,300 per month
+- Data storage and monitoring: QAR 450 per month
+- Support and model maintenance allocation: QAR 1,100 per month
+- Total recurring variable cost: QAR 2,850 per month
+- Recurring revenue: QAR 9,500 per month
+- Recurring gross profit: QAR 6,650 per month
+
+5. 18-MONTH USE-OF-FUNDS OUTCOMES
+- Raise: QAR 1.2 million
+- Target paid pilots: 6
+- Target annual contracts: 2, consistent with pitch deck
+- Target ARR run rate: QAR 300,000, consistent with pitch deck
+- Target gross margin: 72%
+- Target qualified venue pipeline: 40 sites
+- Funding allocation remains consistent with the pitch deck: 45% AI product/engineering; 20% pilots/hardware integrations; 15% sales/channels; 10% cloud/security/compliance; 10% reserve.
+
+6. INVESTOR TAKEAWAY
+Economics depend on keeping deployment costs controlled through existing camera infrastructure. Key diligence questions are procurement cycle length, integration reliability, data privacy, and whether pilots convert to multi-year annual software contracts.

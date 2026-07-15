@@ -1,0 +1,11 @@
+python-dotenv
+azure-identity
+azure-ai-projects==2.0.0b4
+azure-ai-documentintelligence
+openai
+fastapi
+uvicorn[standard]
+gunicorn
+pydantic
+python-multipart
+supabase

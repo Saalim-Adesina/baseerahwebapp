@@ -4,24 +4,36 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:azure": "azurite --blobHost 127.0.0.1 --blobPort 10000 --skipApiVersionCheck",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "node scripts/seed-deals.mjs",
+    "send-mock-email": "node scripts/send-mock-email.mjs"
   },
   "dependencies": {
-    "next": "16.2.6",
+    "@azure/storage-blob": "^12.31.0",
+    "@supabase/supabase-js": "^2.110.2",
+    "@tanstack/react-table": "^8.21.3",
+    "lucide-react": "^0.462.0",
+    "marked": "^18.0.6",
+    "next": "^16.2.7",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "recharts": "^3.8.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "autoprefixer": "^10.4.21",
+    "azurite": "^3.35.0",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
-    "tailwindcss": "^4",
+    "eslint-config-next": "^16.2.7",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "tailwindcss-animate": "^1.0.7",
     "typescript": "^5"
   }
 }

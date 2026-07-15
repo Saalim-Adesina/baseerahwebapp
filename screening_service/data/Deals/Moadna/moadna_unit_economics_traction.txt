@@ -1,0 +1,68 @@
+MOADNA — UNIT ECONOMICS AND TRACTION
+Illustrative investor-analysis dataset. Publicly reported provider, user, appointment, and funding figures are separated below. Revenue, pricing, retention, CAC, and forward operating assumptions are synthetic and not company-reported metrics.
+Stage: Post-angel pre-seed
+Currency: USD unless noted
+
+1. VERIFIED PUBLIC TRACTION BASELINE
+- Early-stage angel funding: USD 50,000.
+- Doctors, clinics, and medical centres served: more than 550.
+- User base: more than 8,000 people.
+- Appointments booked: more than 3,500.
+- Product coverage: appointment booking, patient records, medical visits, billing, revenue, expenses, and patient communication.
+
+2. SYNTHETIC COMMERCIAL SNAPSHOT
+- Paying clinics: 18
+- Clinics in free, pilot, or subsidised onboarding: 42
+- Monthly recurring revenue (MRR): USD 2,160
+- Annual recurring revenue run rate: USD 25,920
+- Average revenue per paying clinic per month: USD 120
+- Average bookings per active clinic per month: 52
+- Total booking volume, latest month: 2,850
+- Provider/clinic activation rate among onboarded organisations: 43%
+- Paying-clinic monthly logo retention: 94%
+- Paying-clinic gross revenue retention: 92%
+- Monthly MRR growth, last 6 months: 14%
+
+3. PRICING MODEL
+- Starter clinic plan: USD 49 per month
+- Growth clinic plan: USD 119 per month
+- Multi-practitioner plan: USD 199 per month
+- Onboarding and setup: USD 100 to USD 350 one-time
+- Blended realised MRR per paying clinic: USD 120
+
+4. UNIT ECONOMICS — CLINIC CUSTOMER
+- Blended CAC: USD 185
+- Monthly gross profit per clinic: USD 95
+- Gross margin: 79%
+- Average assumed paying-clinic lifetime: 30 months
+- Estimated gross-profit LTV: USD 2,850
+- LTV:CAC: 15.4x
+- CAC payback period: 2.0 months
+
+Variable costs per active clinic per month
+- Cloud, data storage, and messaging: USD 13
+- Customer support and onboarding amortisation: USD 9
+- Payment and communication tools: USD 3
+- Total variable cost: USD 25
+- Revenue: USD 120
+- Gross profit: USD 95
+
+5. UNIT ECONOMICS — APPOINTMENT
+- Average monthly appointment bookings per active clinic: 52
+- Effective revenue per booking at blended clinic pricing: USD 2.31
+- Messaging, storage, and support variable cost per booking: USD 0.48
+- Gross profit per booking: USD 1.83
+- Gross margin per booking: 79%
+
+6. 18-MONTH USE-OF-FUNDS OUTCOMES
+- Raise: USD 350,000
+- Target paying clinics: 75
+- Target MRR: USD 10,000 or more, consistent with the pitch deck
+- Target annual recurring revenue run rate: USD 120,000 or more
+- Target gross margin: 80% or more
+- Target monthly logo retention: 95% or more
+- Target reduction in missed appointments: 20% or more for mature clinic cohorts
+- Funding allocation remains consistent with the pitch deck: 40% product/integrations/reliability; 15% security/privacy/data controls; 20% onboarding/customer success; 15% sales/healthcare partnerships; 10% reserve.
+
+7. INVESTOR TAKEAWAY
+The key proof point is conversion of a large provider and patient footprint into paid clinic subscriptions. Diligence should test clinic activation, retention after the first three months, data-security controls, and whether missed-appointment reduction is measurable enough to support pricing.

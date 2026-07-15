@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Baseerah Web App
 
-## Getting Started
+Next.js application for intake, startup screening, and analyst workflow, with an
+automated pitch-deck ingestion pipeline and a RAG chatbot over screened deals.
 
-First, run the development server:
+## Features
+
+- **Email ingestion** — founders email a deck to `deals@baseerah.dev`; it is
+  uploaded to blob, a deal is created in Supabase, and screening runs
+  automatically. See [`docs/email-ingestion.md`](docs/email-ingestion.md).
+- **Auto first-pass screen** — a cheap LLM gate returns GO/NO-GO with reasoning
+  against the fund thesis. GO auto-triggers the full screening report.
+- **Deals chatbot** — RAG (pgvector) with memory over the actual deal documents.
+- **Supabase source of truth** — deals, screening verdicts, document chunks, and
+  chat history all live in Supabase; the VC UI reads from it.
+
+## Local setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and fill in values.
+3. Set up Supabase (creates the schema): follow
+   [`docs/supabase-setup.md`](docs/supabase-setup.md).
+4. Start local blob emulation (Azurite):
+   ```bash
+   npm run dev:azure
+   ```
+5. Run the screening sidecar (required for ingestion/screening/chat):
+   ```bash
+   cd screening_service
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   uvicorn app:app --host 127.0.0.1 --port 8000 --reload
+   ```
+6. Run the app:
+   ```bash
+   npm run dev
+   ```
+
+## Seeding dummy deals
+
+With the app, Azurite, and the screening service running:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run seed
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This uploads every deck in `screening_service/data/Deals/` through the inbound
+webhook, screens each one, and stores the results. Then open `/vc/deals` to see
+the verdicts and `/vc/chat` to ask questions about the portfolio.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To send a single mock email instead:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run send-mock-email -- --file "screening_service/data/Deals/TopDownQuickBite/pitch_deck.pdf"
+```
 
-## Learn More
+## VC UI routes
 
-To learn more about Next.js, take a look at the following resources:
+- `/vc/deals` — list of ingested deals + latest verdict.
+- `/vc/deals/[id]` — deal detail, documents, and full screening verdict.
+- `/vc/chat` — chatbot with RAG memory over the deals.
+- `/vc/settings` — founder thesis + uploadable due-diligence template settings.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Screening service endpoints (Python sidecar)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `GET /healthz` — status (Supabase + embeddings configured).
+- `POST /first_pass` — cheap GO/NO-GO gate.
+- `POST /ingest` — extract → first-pass → (GO) full screen → embed + store.
+- `POST /chat` — RAG answer over stored chunks + chat memory.
+- `POST /screen`, `GET /decks` — full screening / deck listing.
+- `POST /api/deals/[id]/due-diligence` — generate markdown due-diligence report from default/custom template.
 
-## Deploy on Vercel
+## Azure screening prerequisites (v1)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Issue #1 decisions are recorded in `docs/adr/0001-azure-screening-prerequisites-and-contract.md`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Highlights:
+- Azure Document Intelligence uses `prebuilt-layout` (fallback `prebuilt-read`) to keep line/bounding-region provenance.
+- The screening model is served through Azure AI model inference.
+- Screening runtime boundary is a Python sidecar service called by Next.js over HTTP via `SCREENING_SERVICE_URL`.
+- Local development uses real Azure credentials from `.env` for inference and Document Intelligence.
+
+## Environment variables
+
+Documented in `.env.example`. Key groups:
+
+- **Screening (Azure):** `PROJECT_ENDPOINT`, `MODEL_DEPLOYMENT_NAME`,
+  `AZURE_AI_KEY`, `DOC_INTELLIGENCE_ENDPOINT`, `DOC_INTELLIGENCE_KEY`,
+  `AZURE_EMBEDDING_DEPLOYMENT` (for RAG; degrades to keyword search if unset),
+  `DEFAULT_OUTPUT_CURRENCY` (optional, defaults to `USD` for screening metrics).
+- **Supabase:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
+- **Ingestion:** `INBOUND_EMAIL_SECRET`, `SCREENING_SERVICE_URL`, blob connection.

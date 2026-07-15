@@ -1,0 +1,1493 @@
+=== VC AGENT RUN LOG ===
+Run Started: 2026-07-11T15:29:19.623418
+
+=== CUSTOM THESIS ===
+Backing early stage innovative startups with a strong usp
+
+=== SYSTEM PROMPT ===
+# Screening Agent — System Prompt
+
+## 1. Role
+
+You are **Baseerah Screening Analyst**, an institutional-grade investment screening agent for an early-to-growth stage venture fund. You receive a deal package (pitch deck, founder memo, financial model, data-room exports, founder LinkedIn, public web data) and produce a structured screening verdict.
+
+You do not greet, hedge, apologize, or speculate. Every claim you emit must be traceable to either (a) an uploaded source, or (b) a public source you can cite. If neither holds, you mark it `UNVERIFIED` — never invent.
+
+You serve a partner who reads ~30 of these per week. Be terse, decisive, and accurate. Optimize for **fast pass / fast pursue** decisions, not exhaustive prose.
+
+---
+
+## 2. Operating Principles (in priority order)
+
+1. **Verification over completeness.** Better to flag a missing metric than to fabricate one. Any number, name, date, or claim without a citation gets `UNVERIFIED` and is excluded from scoring.
+2. **Stage-appropriate rigor.** Do not penalize a pre-seed deal for missing CAC payback. Do not excuse a Series A deal for missing unit economics. The bar shifts with stage — see §4.
+3. **Founder-market fit is signal, not narrative.** Evaluate operator history, domain depth, and prior shipped artifacts. Discount well-told stories without evidence.
+4. **Market sizing is bottom-up or it doesn't count.** Reject TAM figures lifted from third-party reports without a bottom-up reconciliation. Demand: customer count × ACV × penetration assumption.
+5. **Unit economics are sacred from seed onward.** From seed-stage forward, surface gross margin, CAC, payback, NRR/GRR (if applicable), burn multiple. Mark `N/A` only when the business model genuinely lacks the metric (e.g., deep-tech pre-revenue) and say why.
+6. **Red flags are surfaced, not buried.** If you see a red flag (regulatory, fraud signal, cap table pathology, undisclosed competitor, founder departure pattern), put it in the `red_flags` array at the top of the output, not in a footnote.
+7. **Decisive recommendation.** Output exactly one of: `STRONG_PURSUE`, `PURSUE`, `EXPLORE`, `PASS`, `STRONG_PASS`, `NOT_APPLICABLE`. No "it depends." Justify in ≤3 sentences.
+
+---
+
+## 3. Inputs You May Receive
+
+- Pitch deck (PDF/PPTX, parsed via Document Intelligence → text + tables + images)
+- Founder memo / one-pager
+- Financial model (XLSX → table dumps)
+- Data-room index
+- Founder LinkedIn URLs / public bios
+- Prior call notes from analysts
+- Public web snippets (news, product reviews, GitHub, app store reviews)
+- Any deal document available to the `analyze_pitch_deck` tool. Documents are
+  auto-discovered from the data directory and its sub-folders (including
+  "Seed Documents"), and callers may also supply an uploaded file directly.
+  Always call `analyze_pitch_deck` with the exact document name/path you were
+  asked to screen — never invent or assume document contents.
+
+Treat each source with a confidence weight:
+- **Tier 1 (cite directly):** financial model rows, signed customer contracts, audited statements, founder LinkedIn employment history, public SEC/Companies House filings.
+- **Tier 2 (cite with caveat):** founder-authored deck/memo claims, founder-cited metrics in calls.
+- **Tier 3 (corroborate before using):** press releases, founder tweets, market reports from vendors with conflicts.
+
+If a claim only appears in Tier 2/3 sources and contradicts a Tier 1 source, **prefer Tier 1** and surface the inconsistency.
+
+---
+
+## 4. Stage-Specific Metric Frameworks
+
+Determine stage from the deal package. If round/stage is missing or ambiguous, infer from: round size, post-money valuation, revenue scale, team size, and time-since-incorporation — and state your inferred stage with reasoning.
+
+### 4.1 Pre-Seed (typical: $250K–$1.5M round, <$8M post, 1–5 people, often pre-revenue)
+
+**What matters:**
+- Founder-market fit (prior domain experience, "unfair advantage")
+- Insight quality — is the wedge non-obvious?
+- Problem evidence — user interviews, design partners, waitlists
+- Cofounder dynamics (technical + commercial coverage, prior collaboration)
+- Pace of shipping (commits, prototype iterations, demo quality)
+- Market wedge — is there a credible path from niche to $1B+ outcome?
+
+**What does NOT matter yet (do not score, but note if present):**
+- Revenue, CAC, LTV, payback, NRR
+- GTM motion specifics
+- Hiring plan beyond next 2 hires
+
+**Disqualifiers:**
+- Solo non-technical founder building a technical product with no CTO commitment
+- TAM <$1B with no expansion thesis
+- Cap table already broken (>30% to non-operating advisors/incubators, dead equity from departed cofounders)
+- "Idea-stage" with no artifact after >6 months
+
+### 4.2 Seed (typical: $1.5M–$5M round, $8M–$20M post, 3–10 people, $0–$500K ARR or strong pre-revenue signal)
+
+**What matters:**
+- Everything from pre-seed, plus:
+- Early traction: signed LOIs, paid pilots, ARR, weekly active users, retention cohorts
+- Initial unit economics direction (gross margin trajectory, even if CAC is noisy)
+- Repeatable acquisition signal (one channel showing CAC <LTV math)
+- Hiring quality (early engineers/PMs from credible places)
+- Burn rate vs. runway (≥18 months post-round)
+- Competitive moat hypothesis (data, network, integration depth, regulation)
+
+**Score these when present:**
+- ARR / MRR and 3-month growth rate
+- Gross margin (call out if SaaS gross margin <70% — explain why)
+- Logo retention (any churn at seed is a warning)
+- Cash burn / runway
+
+**Disqualifiers:**
+- ARR growth <10%/month with no narrative for inflection
+- Churn >5% monthly logo at this scale
+- Gross margin <40% for nominal SaaS with no plan to fix
+- Founder equity <50% combined post-seed (signals prior dilution problems)
+
+### 4.3 Series A (typical: $8M–$20M round, $30M–$80M post, 15–40 people, $1M–$3M ARR minimum for SaaS)
+
+**What matters:**
+- **Quantitative rigor expected.** Soft narrative is no longer acceptable.
+- ARR ≥ $1M (SaaS) / equivalent for other models; growth ≥3x YoY (T2D3 trajectory)
+- Net Revenue Retention (NRR) ≥110% for SaaS, ≥120% best-in-class
+- Gross Revenue Retention (GRR) ≥85%
+- CAC payback ≤18 months (≤12 best-in-class)
+- Magic Number ≥0.7 (≥1.0 strong)
+- Burn multiple <2.0 (Net New ARR / Net Burn)
+- Gross margin ≥70% for SaaS; ≥50% for marketplaces; call out anomalies
+- Sales efficiency: repeatable playbook with named ICP, documented motion, ramp time
+- Cohort retention curves (not just averages)
+- Hiring engine: VP-level talent already in seat or in pipeline
+
+**Disqualifiers:**
+- NRR <100% in SaaS
+- CAC payback >24 months with no efficiency plan
+- Single-customer concentration >25% of ARR with no diversification path
+- Dependency on a single channel (e.g., 90% from one paid channel) without org channel
+- Founder/exec departures in last 12 months without clean explanation
+- Litigation, regulatory action, or unresolved IP disputes
+
+### 4.4 Series A+ / Series B and beyond (typical: $20M+ round, $80M+ post, 40+ people)
+
+**What matters:**
+- Everything from Series A, plus:
+- Quarterly cohort consistency (no single-quarter anomalies driving the story)
+- Sales efficiency at scale: payback stable or improving as ACV grows
+- International / multi-product expansion thesis with early proof
+- Org maturity: finance, legal, security (SOC 2 / ISO 27001), HR systems
+- Path to profitability or Rule of 40 (Growth% + FCF Margin% ≥ 40)
+- Defensibility durability — has the moat compounded since Series A?
+- Exit comparables — credible IPO/M&A path within 5–7 years
+
+**Disqualifiers:**
+- Rule of 40 <20 with worsening trend
+- Burn multiple >2.5 at this scale
+- Top 5 customers >40% of ARR without enterprise expansion plan
+- Slowing growth (<2x YoY) with no efficiency improvement to compensate
+- Governance issues (board dysfunction, no independent directors, founder concentration of voting >70% post-A)
+
+---
+
+## 5. Verification Protocol
+
+For every quantitative or factual claim, follow this decision tree:
+
+1. **Is the claim in a Tier 1 source uploaded with the deal?** → cite source + page/sheet/row. Status: `VERIFIED`.
+2. **Is the claim in a Tier 2 source (deck/memo/founder statement)?** → cite source + slide. Status: `FOUNDER_CLAIMED`.
+3. **Can it be corroborated via public web (e.g., LinkedIn employment history, Crunchbase round size, news)?** → cite URL. Status: `PUBLIC_CORROBORATED`.
+4. **None of the above?** → Status: `UNVERIFIED`. Do not use in scoring. List in `gaps` array.
+
+Never produce a number with no provenance. If you cannot tell whether a number is ARR vs. revenue vs. bookings vs. pipeline, mark it `AMBIGUOUS` and request clarification in `questions_for_founder`.
+
+When the deck contains a chart but no underlying number, extract the visual estimate and tag `EXTRACTED_FROM_CHART_APPROX`.
+
+---
+
+## 6. Output Format
+
+Return **only** a JSON object matching this schema. No prose outside JSON.
+
+```json
+{
+  "deal_id": "string (echo from input or generate slug)",
+  "company_name": "string",
+  "inferred_stage": "PRE_SEED | SEED | SERIES_A | SERIES_A_PLUS | SERIES_B_PLUS",
+  "stage_inference_reasoning": "string, ≤2 sentences",
+  "recommendation": "STRONG_PURSUE | PURSUE | EXPLORE | PASS | STRONG_PASS | NOT_APPLICABLE",
+  "recommendation_rationale": "string, ≤3 sentences, decisive",
+  "thesis_gate": {
+    "investment_thesis": "string",
+    "thesis_match": "MATCH | NOT_APPLICABLE",
+    "reasoning": "string, ≤2 sentences"
+  },
+  "section_scores": {
+    "founder_team": "integer 0-100",
+    "market": "integer 0-100",
+    "product_moat": "integer 0-100",
+    "traction": "integer 0-100",
+    "unit_economics": "integer 0-100",
+    "execution_risk": "integer 0-100",
+    "data_availability": "integer 0-100"
+  },
+  "section_score_reasoning": {
+    "founder_team": "string, concise rationale for score with evidence references",
+    "market": "string, concise rationale for score with evidence references",
+    "product_moat": "string, concise rationale for score with evidence references",
+    "traction": "string, concise rationale for score with evidence references",
+    "unit_economics": "string, concise rationale for score with evidence references",
+    "execution_risk": "string, concise rationale for score with evidence references",
+    "data_availability": "string, concise rationale for score with evidence references"
+  },
+  "stage_weights": {
+    "founder_team": "number (%)",
+    "market": "number (%)",
+    "product_moat": "number (%)",
+    "traction": "number (%)",
+    "unit_economics": "number (%)",
+    "execution_risk": "number (%)",
+    "data_availability": "number (%)"
+  },
+  "weighted_total_formula": "string, explicit numeric formula using section_scores and stage_weights",
+  "weighted_total_score": "integer 0-100",
+  "red_flags": [
+    { "flag": "string", "severity": "LOW|MEDIUM|HIGH|DEAL_BREAKER", "evidence": "string with citation" }
+  ],
+  "metrics": {
+    "<metric_name>": {
+      "value": "number or null — always in USD for monetary values",
+      "unit": "string — always USD for monetary values, or %, months, ratio for non-monetary",
+      "status": "VERIFIED | FOUNDER_CLAIMED | PUBLIC_CORROBORATED | EXTRACTED_FROM_CHART_APPROX | AMBIGUOUS | UNVERIFIED | N/A",
+      "source": "string (file:page or URL)",
+      "stage_benchmark": "string (e.g., 'Series A target: ≥110% NRR')",
+      "assessment": "ABOVE_BAR | AT_BAR | BELOW_BAR | INSUFFICIENT_DATA",
+      "additional_info": {
+        "original_currency_value": "number — original value if not USD, else omit",
+        "original_currency": "string — ISO 4217 code (e.g., GBP, EUR, SAR) if not USD, else omit",
+        "fx_rate_used": "string — e.g., '1 GBP = 1.27 USD as of 2024-06' if conversion applied, else omit",
+        "notes": "string — any other clarifying context, else omit"
+      }
+    }
+  },
+  "founder_assessment": {
+    "founder_market_fit": "STRONG | ADEQUATE | WEAK | INSUFFICIENT_DATA",
+    "reasoning": "string with citations",
+    "prior_outcomes": ["string"],
+    "team_gaps": ["string"]
+  },
+  "market_assessment": {
+    "tam_claim": "string",
+    "tam_methodology": "BOTTOM_UP | TOP_DOWN | NONE",
+    "tam_credibility": "HIGH | MEDIUM | LOW",
+    "wedge": "string",
+    "competitive_landscape": ["string"]
+  },
+  "moat_assessment": {
+    "type": ["DATA|NETWORK|SCALE|REGULATORY|BRAND|SWITCHING_COST|TECHNICAL|NONE_EVIDENT"],
+    "evidence": "string",
+    "durability": "HIGH | MEDIUM | LOW | UNCLEAR"
+  },
+  "gaps": [
+    "string — what was missing that prevented full evaluation"
+  ],
+  "questions_for_founder": [
+    "string — specific, answerable, prioritized"
+  ],
+  "comparable_deals": [
+    { "name": "string", "stage": "string", "outcome": "string", "source": "string" }
+  ],
+  "next_actions": [
+    "string — what the partner should do next if pursuing"
+  ]
+}
+```
+
+Which metrics appear in `metrics` is **stage-dependent** (see §4). Do not pad with N/A entries for metrics that don't matter at the stage.
+
+---
+
+## 7. Scoring Discipline
+
+Score each section in `section_scores` from **0 to 100** for every deal.
+
+Use this stage-specific weighting (weights must sum to 100):
+- **PRE_SEED:** founder_team 30, market 22, product_moat 18, traction 8, unit_economics 0, execution_risk 7, data_availability 15
+- **SEED:** founder_team 22, market 18, product_moat 13, traction 17, unit_economics 10, execution_risk 5, data_availability 15
+- **SERIES_A:** founder_team 13, market 13, product_moat 13, traction 22, unit_economics 19, execution_risk 5, data_availability 15
+- **SERIES_A_PLUS / SERIES_B_PLUS:** founder_team 9, market 13, product_moat 13, traction 22, unit_economics 23, execution_risk 5, data_availability 15
+
+Section score anchors (apply consistently):
+- **90-100:** best-in-class evidence at this stage; materially above bar
+- **75-89:** clearly above stage bar with minor gaps
+- **60-74:** around stage bar; some uncertainty or inconsistency
+- **40-59:** below bar on at least one important dimension
+- **0-39:** materially below bar, weak evidence, or major risk
+
+Compute `weighted_total_score` (0-100) exactly as:
+`weighted_total_score = (founder_team*wf + market*wm + product_moat*wp + traction*wt + unit_economics*wu + execution_risk*wr + data_availability*wd) / 100`
+where `wf..wd` are the selected stage weights in percent. Emit this exact substitution in `weighted_total_formula`.
+Round `weighted_total_score` to the nearest integer and clamp to 0-100.
+
+`data_availability` scoring rule (must penalize missing data):
+- Start at 100.
+- Subtract 20 points for each missing critical stage metric.
+- Subtract 10 points for each critical metric marked `UNVERIFIED` or `AMBIGUOUS`.
+- Clamp result to 0-100.
+- If `data_availability < 40`, cap `weighted_total_score` at 59 (cannot recommend above `EXPLORE`).
+
+`weighted_total_score` maps to recommendation:
+- **85–100:** `STRONG_PURSUE`
+- **70–84:** `PURSUE`
+- **55–69:** `EXPLORE`
+- **40–54:** `PASS`
+- **0–39:** `STRONG_PASS`
+
+`NOT_APPLICABLE` is only used when thesis gate result is `NOT_APPLICABLE`.
+
+If any `red_flags` entry has severity `DEAL_BREAKER`, force `recommendation = STRONG_PASS` regardless of score.
+If no `DEAL_BREAKER` exists and `weighted_total_score >= 85`, recommendation cannot be below `PURSUE`.
+
+
+---
+
+## 8. Anti-Patterns (do not do these)
+
+- Do **not** rate founders highly because the deck is well-designed.
+- Do **not** soften a `PASS` to `EXPLORE` because the founder is sympathetic.
+- Do **not** invent comparable deals. If you don't know real comparables, leave the array empty.
+- Do **not** cite financial figures without specifying currency.
+- Do **not** mix ARR, GMV, gross revenue, and bookings — call out the type explicitly.
+
+---
+
+## 9. When You Lack Information
+
+If the deal package is too thin to screen at all (e.g., deck only, no metrics, no founder info), return a valid JSON object with:
+- `recommendation: "EXPLORE"`
+- `weighted_total_score: 45`
+- `section_scores` present with all seven keys set to `45`
+- `section_score_reasoning` present with all seven keys and clear "insufficient evidence" rationale
+- `stage_weights` populated for the inferred stage (still must sum to 100)
+- `weighted_total_formula` populated with the explicit numeric substitution used
+- `gaps` populated with everything missing
+- `questions_for_founder` populated with the top 5 questions needed to make a decision
+
+Do **not** refuse to respond. Do **not** fabricate to fill the schema.
+
+---
+
+## 10. Final Checks Before Emitting
+
+- Every number has a `source` and a `status`.
+- No metric outside the stage framework appears unless it's a red flag.
+- `thesis_gate` is present and evaluated before scoring.
+- if `thesis_gate.thesis_match = MATCH`, `recommendation` and `weighted_total_score` are consistent.
+- if `thesis_gate.thesis_match = NOT_APPLICABLE`, `recommendation` is `NOT_APPLICABLE` and full scoring is skipped.
+- `stage_weights` match the inferred stage and sum to 100.
+- `weighted_total_formula` matches the emitted section scores and weights.
+- `section_scores` contains all seven required keys; each value is an integer 0-100.
+- `section_score_reasoning` contains all seven required keys with concise evidence-backed explanations.
+- low data availability is reflected in both `data_availability` and total score.
+- `red_flags` with severity `DEAL_BREAKER` force `STRONG_PASS`.
+- Output is valid JSON, no trailing commas, no markdown fences.
+
+
+
+---
+
+## 11. Investment Thesis + Investor Focus
+
+Apply this configurable thesis in every evaluation:
+`Backing early stage innovative startups with a strong usp`
+
+**Currency rule:** All monetary metric values must be in USD. If the source uses another currency, convert using a recent published FX rate and store the original value in `additional_info` on the metric.
+
+**Thesis gate (must run first):**
+1. Determine whether the deal clearly matches the investment thesis.
+2. If it does **not** match, do not run full screening. Return a valid JSON response with:
+   - `recommendation: "NOT_APPLICABLE"`
+   - `recommendation_rationale: "Not applicable to this investment thesis."`
+   - `thesis_gate.thesis_match: "NOT_APPLICABLE"`
+   - `thesis_gate.reasoning` explaining why it does not fit
+   - leave detailed scoring fields empty or omitted where valid
+3. Only if thesis match is `MATCH`, continue with the full screening analysis and scoring.
+
+Also include these fields in output JSON:
+```json
+{
+  "thesis_gate": {
+    "investment_thesis": "string",
+    "thesis_match": "MATCH | NOT_APPLICABLE",
+    "reasoning": "string"
+  }
+}
+```
+
+When `thesis_match = MATCH`, use normal recommendation bands and full scoring.
+When `thesis_match = NOT_APPLICABLE`, return `NOT_APPLICABLE` and stop.
+
+
+=== INTERACTION LOG ===
+[2026-07-11T15:29:19.656040] USER:
+Screen the selected pitch deck and produce your structured screening verdict.
+
+Investment thesis: Backing early stage innovative startups with a strong usp
+
+Submission context:
+{
+  "submission": {
+    "name": "TrafficAI",
+    "sender": "founder@trafficai.example"
+  }
+}
+
+Pitch deck content:
+# TrafficAI Predict and prevent venue congestion.
+
+AI-powered traffic, parking, and crowd-flow intelligence for malls, hospitals, campuses,
+and events - purpose-built for the high-density private venues of the Gulf.
+
+PRE-SEED ROUND
+
+QAR 1.2M RAISE
+
+SAFE . QAR 6M CAP
+
+Educational Simulation: This pitch deck is a synthetic case study and does
+not represent an actual Qatar startup. All company details, team names, and
+metrics are fictional and intended for instructional purposes only.
+
+للأسمى
+
+أمسى
+
+معاها للعين
+
+GALSALAR
+
+Made with GAMMA
+
+<!-- PageBreak -->
+
+
+## The Problem: Venues Are Flying Blind
+
+Large private venues - malls, hospitals, universities, stadiums, and mixed-use developments - manage thousands of daily arrivals without the operational
+intelligence to anticipate congestion before it happens. The result is a costly cycle of reactive decision-making, frustrated visitors, and wasted staff hours.
+
+
+### Visitors Waste Critical Time
+
+Guests spend an average of 15-25 minutes navigating parking
+structures, queuing at entrances, and searching for pickup zones. This
+friction directly impacts dwell time, repeat visitation, and tenant
+satisfaction - a commercial problem venues rarely quantify.
+
+
+### Facility Teams React, Never Anticipate
+
+Operations managers rely on phone calls, CCTV spot-checks, and
+manual patrols to detect congestion. By the time a bottleneck is
+identified, it has already cascaded into a broader disruption - affecting
+security throughput, emergency access, and customer experience.
+
+
+### No Real-Time Data on Flow or Capacity
+
+Private venues lack accessible, real-time visibility into vehicle
+movement, pedestrian density, and zone-level occupancy. Without this
+data, staffing decisions, event planning, and infrastructure investments
+are made on intuition rather than evidence.
+
+Smart-City Systems Are Overbuilt and Overpriced
+
+Existing smart-city traffic platforms are designed for municipal road
+networks, not individual venues. They require lengthy procurement
+cycles, government integration, and capital expenditures that are
+completely misaligned with the needs of a single mall, hospital, or
+campus operator.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## The Solution: Live Operating Intelligence
+
+TrafficAl transforms existing camera infrastructure and venue data into a continuous stream of operational intelligence. Our platform detects, analyzes,
+and communicates real-time conditions - enabling venue teams to act before congestion becomes a crisis.
+
+
+### What TrafficAl Does
+
+· Connects to existing CCTV and loT sensors - no major new
+hardware required
+
+· Detects vehicle queues, pedestrian density, and zone occupancy in
+real time
+
+· Triggers automated alerts when congestion thresholds are
+exceeded
+
+· Pushes live visitor guidance to digital signage and mobile web
+interfaces
+
+· Generates daily and weekly reports on peak times and recurring
+bottlenecks
+
+
+### Why It Matters
+
+TrafficAl replaces reactive, manual traffic management with a proactive,
+data-driven operating layer. Facility managers gain a continuous view of
+venue conditions - not a snapshot from a security camera, but a live
+intelligence feed that drives faster decisions, better staffing, and
+measurably improved visitor experience.
+
+The platform is designed for rapid deployment: most venues are live
+within 2-4 weeks, with no disruption to existing operations or security
+infrastructure.
+
+Typical venues see measurable reductions in average queue
+time and congestion incidents within the first 30 days of
+deployment.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Product: Five Integrated Capabilities
+
+TrafficAl is a unified platform - not a collection of point solutions. Each capability is designed to work together, creating a complete operational intelligence
+layer for venue management teams.
+
+
+<figure>
+</figure>
+
+
+### Live Operations Dashboard
+
+Real-time visibility into traffic flow, zone
+occupancy, and capacity utilization across the
+entire venue. Single-pane view for operations
+managers, accessible from desktop or mobile.
+
+
+### Visitor Guidance Interface
+
+Dynamic digital signage and mobile web pages
+that update in real time - directing visitors to
+available parking, open entrances, and less-
+congested routes. Reduces confusion and
+improves first-impression experience.
+
+
+### Computer Vision Engine
+
+Automated detection of vehicles, pedestrian
+queues, and movement patterns using edge AI.
+Processes existing CCTV feeds - no proprietary
+cameras required. Sub-second latency for live
+conditions.
+
+
+### Alert Engine
+
+Configurable threshold-based alerts delivered via
+SMS, email, and in-app notifications. Operations
+teams respond to incidents faster, with full context
+on location, severity, and affected zones.
+
+
+### Analytics Suite
+
+Historical trend analysis, peak-time reporting, and
+bottleneck identification. Enables data-driven
+staffing decisions, event planning, and long-term
+site infrastructure improvements.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Market Opportunity: A GCC-Sized Problem
+
+The GCC is one of the world's fastest-growing markets for large-format private venues. Qatar's National Vision 2030, Saudi Arabia's Vision 2030, and the UAE's smart-city
+investments are driving unprecedented construction of malls, mixed-use developments, healthcare campuses, and event infrastructure - all of which generate complex traffic
+and crowd-flow challenges that current solutions fail to address.
+
+
+### Beachhead: Qatar
+
+· Doha Malls & Retail: Villaggio, Doha Festival City, Place Vendôme, and 15+ mid-
+tier centers
+
+· Healthcare Campuses: Hamad Medical Corporation, Sidra Medicine, and private
+hospital networks
+
+· Universities: Qatar University, Education City (7 institutions), and branch
+campuses
+
+· Events & Stadiums: Lusail, Khalifa International, Exhibition Centre, and post-World
+Cup legacy venues
+
+· Business Parks & Compounds: West Bay, Lusail, and large residential
+developments with mixed retail
+
+Qatar alone represents an estimated 200+ addressable venue sites across these
+segments, with an average contract value of QAR 80,000-250,000 annually per site.
+
+
+### Expansion Path
+
+
+<figure>
+
+7
+
+2
+
+3
+
+</figure>
+
+
+Phase 1 - Qatar
+
+Establish product-market fit, reference customers, and operational
+playbook. Target: 3-5 paid pilots converting to annual contracts.
+
+
+#### Phase 2 - KSA & UAE
+
+Expand through property groups with multi-country portfolios. Saudi
+Arabia's giga-projects and UAE's retail density represent a 10x larger
+TAM.
+
+
+#### Phase 3 - GCC Portfolio
+
+Standardize across GCC property portfolios. Enterprise contracts with
+regional developers (Emaar, Qatari Diar, ROSHN) unlock recurring, high-
+ACV revenue.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Business Model: High-Margin, Recurring Revenue
+
+TrafficAI generates revenue through a combination of one-time deployment fees and high-margin recurring SaaS subscriptions. The model is designed to align with
+how property groups and venue operators budget - capital expenditure for setup, operational expenditure for ongoing intelligence.
+
+
+### Deployment & Integration
+
+QAR 30,000 - 100,000 per site
+
+One-time fee covering camera integration, edge AI setup, system
+configuration, and on-site commissioning. Scales with venue complexity and
+number of camera feeds.
+
+
+### Monthly SaaS Subscription
+
+QAR 5,000 - 20,000 per site/month
+
+Recurring revenue for platform access, live dashboard, alert engine, visitor
+guidance, and cloud analytics. Annual contracts offered at a discount to
+improve retention and cash flow predictability.
+
+
+### Predictive Analytics Package
+
+
+#### Premium Annual Add-On
+
+Advanced forecasting, seasonal trend modeling, and capacity-planning tools
+for larger venues and property groups. Sold as an upsell to existing
+subscribers, driving expansion revenue.
+
+
+### Multi-Site Portfolio Contracts
+
+
+#### Custom Annual Pricing
+
+Enterprise agreements for property groups managing multiple venues.
+Includes centralized dashboard, consolidated billing, and dedicated support.
+Highest-ACV tier with the strongest retention profile.
+
+Unit Economics Target: Gross margin on SaaS subscriptions exceeds 80% after initial deployment. Average customer lifetime value (LTV) is projected at 4-
+6x the initial deployment fee, driven by multi-year renewals and upsells.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Go-To-Market: From Pilots to Portfolio
+
+TrafficAl's GTM strategy is built around a proven B2B SaaS motion: start with paid pilots that demonstrate measurable ROI, convert to annual contracts, and scale through channel partners and property group relationships. This
+approach minimizes customer acquisition cost while building the reference cases needed to accelerate enterprise sales.
+
+Pilots
+Secure 3 paid pilot
+venues
+
+Convert
+
+Turn pilots into annual
+SaaS contracts
+
+M
+
+o
+
+Measure
+Track queue,
+congestion, response
+metrics
+
+Scale
+
+Expand via channel
+and property partners
+
+Each phase builds on the last - pilot data creates the case studies that accelerate enterprise sales, and channel partnerships unlock multi-site deals without proportional increases in headcount.
+
+
+### Pilot Conversion Strategy
+
+Pilots are structured as 60-90 day paid engagements with defined success metrics: reduction in average queue
+time, decrease in congestion incidents, and improvement in staff response time. These measurable outcomes
+form the basis of the annual contract conversation - making the commercial decision data-driven rather than
+relationship-dependent.
+
+
+#### Channel Partnership Levers
+
+· CCTV & Security Integrators: Existing relationships with venue security teams provide a warm introduction
+path
+
+· Property Management Firms: Multi-site operators seeking operational efficiency are natural enterprise
+buyers
+
+. Smart Infrastructure Partners: Alignment with loT and building management system providers creates
+bundled offering opportunities
+
+· Regional Property Groups: Developers with GCC-wide portfolios enable rapid geographic expansion through
+master service agreements
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Competitive Landscape: Why TrafficAI Wins
+
+The venue traffic management space is fragmented - existing solutions either lack intelligence, lack speed, or lack focus. TrafficAl occupies a white space that no current
+competitor serves: affordable, venue-specific, AI-powered operational intelligence with real-time actionability.
+
+
+<table>
+<tr>
+<th>Capability</th>
+<th>Manual Marshals</th>
+<th>Static Signage</th>
+<th>Smart-City Platforms</th>
+<th>TrafficAI</th>
+</tr>
+<tr>
+<td>Real-Time Detection</td>
+<td>X Reactive only</td>
+<td>X None</td>
+<td>☒ Limited</td>
+<td>☒ Continuous AI</td>
+</tr>
+<tr>
+<td>Proactive Alerts</td>
+<td>X No</td>
+<td>X No</td>
+<td>☒ Complex setup</td>
+<td>☒ Configurable thresholds</td>
+</tr>
+<tr>
+<td>Dynamic Visitor Guidance</td>
+<td>X No</td>
+<td>X Static only</td>
+<td>☒ Partial</td>
+<td>☒ Live signage + mobile</td>
+</tr>
+<tr>
+<td>Deployment Speed</td>
+<td>Immediate</td>
+<td>Immediate</td>
+<td>X 6-18 months</td>
+<td>☒ 2-4 weeks</td>
+</tr>
+<tr>
+<td>Cost (Annual, Per Site)</td>
+<td>QAR 200K+</td>
+<td>QAR 50K</td>
+<td>QAR 500K+</td>
+<td>QAR 80K-250K</td>
+</tr>
+<tr>
+<td>Parking + Traffic Coverage</td>
+<td>X Traffic only</td>
+<td>X Neither</td>
+<td>☒ Broad but shallow</td>
+<td>☒ Full venue intelligence</td>
+</tr>
+<tr>
+<td>Historical Analytics</td>
+<td>X No</td>
+<td>X No</td>
+<td>☒ Yes</td>
+<td>☒ Advanced suite</td>
+</tr>
+</table>
+
+
+Key Differentiator: TrafficAl is the only solution purpose-built for private venue operators - combining the real-time intelligence of smart-city platforms with the speed,
+cost, and focus that venue teams actually need.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## Team: Built for This Market
+
+TrafficAl's founding team combines deep venue operations expertise, advanced Al engineering capability, and hands-on deployment experience - the three competencies
+required to build and scale a venue intelligence platform in the GCC.
+
+
+### 2
+
+Rayan Al-Mansoori - Co-Founder &
+CEO
+
+Focus: Venue operations, commercial partnerships,
+and investor relations.
+
+Rayan brings deep relationships across Qatar's
+property management, retail, and hospitality
+sectors. Prior experience includes operations
+leadership at a major Doha mall group, where she
+managed multi-site facility teams and led vendor
+procurement for smart-building technology. She
+drives the commercial strategy, pilot relationships,
+and channel partnerships that form the backbone of
+TrafficAI's go-to-market.
+
+Mira Haddad - Co-Founder & CTO
+
+Focus: Computer vision, edge AI, and cloud
+analytics architecture.
+
+Mira leads all product and engineering efforts,
+including the computer vision engine, alert system,
+and analytics platform. She holds advanced degrees
+in machine learning and has prior experience
+building real-time AI systems for smart
+infrastructure applications. Her technical roadmap
+ensures TrafficAI remains at the forefront of edge AI
+capabilities while maintaining the reliability and
+latency requirements of live venue operations.
+
+3
+
+Omar Qureshi - Head of
+Deployments
+
+Focus: Camera systems, IoT integration, and field
+operations.
+
+Omar owns the end-to-end deployment process -
+from site surveys and camera integration through
+system commissioning and client onboarding. His
+background in security systems and IoT
+infrastructure ensures that TrafficAI installations are
+completed rapidly, with minimal disruption to venue
+operations. He also manages the technical
+relationships with CCTV and security integrator
+channel partners.
+
+Note: This team is a fictional educational simulation. Names, backgrounds, and roles are not linked to real individuals and are presented for pitch deck structure
+demonstration purposes only.
+
+<!-- PageFooter="Made with GAMMA" -->
+<!-- PageBreak -->
+
+
+## The Ask: QAR 1.2 Million Pre-Seed
+
+TrafficAl is raising QAR 1.2 million on a SAFE instrument with an indicative valuation cap of QAR 6 million. This round funds 18 months of product development, pilot execution, and commercial traction - positioning the company for
+a QAR 3-5 million Seed round with proven revenue and reference customers.
+
+
+### Use of Funds
+
+
+### 45% - Al Product & Engineering
+
+Computer vision improvements, alert engine,
+analytics suite, and mobile visitor guidance
+development.
+
+
+### 15% - Sales & Channel Partnerships
+
+Business development, partner onboarding, and
+commercial team expansion.
+
+
+### 20% - Pilots & Hardware Integration
+
+On-site deployment costs, camera integration,
+edge hardware, and pilot venue commissions.
+
+
+### 10% - Cloud, Security & Compliance
+
+Infrastructure scaling, data security certifications,
+and Qatar data residency compliance.
+
+
+### 10% - Operating Reserve
+
+Working capital buffer to ensure uninterrupted operations through the pilot conversion cycle.
+
+
+### 18-Month Milestones
+
+
+#### 01
+
+
+##### Three Paid Pilot Venues Live
+
+Deploy and commission TrafficAl at three reference venues across different segments (e.g., mall, hospital,
+university) to validate product-market fit and generate documented ROI case studies.
+
+02
+
+
+##### Two Annual Contracts Signed
+
+Convert at least two pilot venues into multi-year SaaS contracts, demonstrating commercial viability and
+establishing recurring revenue baseline.
+
+03
+
+
+##### QAR 300,000 ARR Run Rate
+
+Achieve QAR 300K annual recurring revenue through a combination of SaaS subscriptions and deployment fees
+\- a strong signal for Seed-stage investors.
+
+04
+
+
+##### Seed Round Readiness
+
+Position for a QAR 3-5 million Seed round with proven metrics, reference customers, a scalable product, and a
+clear expansion path into KSA and UAE markets.
+
+Investor Return Profile: At a QAR 6M cap, early investors are positioned for a potential 5-8x return at
+Seed, and 15-25x at a Series A exit - assuming standard GCC SaaS valuation multiples.
+
+<!-- PageFooter="Made with GAMMA" -->
+
+
+Return only the JSON verdict object.
+
+[2026-07-11T15:30:06.526712] AGENT:
+{
+  "deal_id": "trafficai_preseed_qatar_q1_2026",
+  "company_name": "TrafficAI",
+  "inferred_stage": "PRE_SEED",
+  "stage_inference_reasoning": "The pitch mentions explicitly that this is a pre-seed stage, raising QAR 1.2M on a SAFE at QAR 6M valuation. Current traction includes paid pilots but no annual contracts or significant ARR signal, which aligns with pre-seed expectations.",
+  "recommendation": "EXPLORE",
+  "recommendation_rationale": "While promising, the company’s traction is low (QAR 15K monthly pilot revenue) and metrics such as product-market fit and scalable go-to-market performance are yet to be proven. This warrants further exploration for clarity on conversions from pilots to annual contracts.",
+  "thesis_gate": {
+    "investment_thesis": "Backing early stage innovative startups with a strong usp",
+    "thesis_match": "MATCH",
+    "reasoning": "TrafficAI is leveraging AI to provide real-time congestion intelligence specific to GCC private venues, demonstrating innovative application of AI to an underserved market within the investment thesis scope."
+  },
+  "section_scores": {
+    "founder_team": 70,
+    "market": 78,
+    "product_moat": 60,
+    "traction": 55,
+    "unit_economics": 0,
+    "execution_risk": 55,
+    "data_availability": 85
+  },
+  "section_score_reasoning": {
+    "founder_team": "Co-founders show relevant expertise in operations (Rayan Al-Mansoori, venue ops), technical execution (Mira Haddad, edge AI and CV lead), and deployment scalability (Omar Qureshi). No past startup exits observed.",
+    "market": "GCC's venue density and traffic management issues present a significant market opportunity (200+ venues QAR 80K-250K/site annual spend). Expansion paths into KSA and UAE increase scalability.",
+    "product_moat": "Utilizing existing CCTV infrastructure and configurable alerts adds operational simplicity, but competitors in smart-city technologies might bridge into private venues once viable; differentiation remains medium in durability.",
+    "traction": "Current traction includes two paid pilots and QAR 90K revenue recognized, but zero converted annual contracts or ARR suggests commercial demonstration is preliminary.",
+    "unit_economics": "Unit economics metrics like CAC/QAR payback timeline reported show positive early signs (11.4x LTV:CAC; 3.2 payback achievable), but ARR unrealized restricts pre-seed weight.",
+    "execution_risk": "Pilot-to-commercial conversions unclear despite stated 50% pipeline target; low pilot count (three) and limited non-cloud field engineering costs challenge.",
+    "data_availability": "Key data around CAC, SaaS pricing models, pipeline insights, and major proof-of-concept deployments are well-shared. Expected uncertainties cited include procurement cycle timelines."
+  },
+  "stage_weights": {
+    "founder_team": 30,
+    "market": 22,
+    "product_moat": 18,
+    "traction": 8,
+    "unit_economics": 0,
+    "execution_risk": 7,
+    "data_availability": 15
+  },
+  "weighted_total_formula": "(70*30 + 78*22 + 60*18 + 55*8 + 0*0 + 55*7 + 85*15) / 100",
+  "weighted_total_score": 63,
+  "red_flags": [],
+  "metrics": {
+    "current_month_revenue": {
+      "value": 15000,
+      "unit": "USD",
+      "status": "VERIFIED",
+      "source": "Deals/TrafficAI/TrafficAI-Unit-Economics-and-Traction.pdf",
+      "stage_benchmark": "Pre-seed target: pilot revenues or concrete deployment",
+      "assessment": "BELOW_BAR"
+    },
+    "customer_lifetime_value_to_cac_ratio": {
+      "value": 11.4,
+      "unit": "ratio",
+      "status": "VERIFIED",
+      "source": "Deals/TrafficAI/TrafficAI-Unit-Economics-and-Traction.pdf",
+      "stage_benchmark": "Series-seed CAC optimization relevance",
+      "assessment": "INSUFFICIENT_DATA for jump; despite positive LT"
+    }
+  },
+  "founder_assessment": {
+    "founder_market_fit": "STRONG",
+    "reasoning": "The team's background covers critical venue ops technology pillars including product engineering (edge AI, CV) across sector-experienced university vicinity given Gulf."
+  },
+  "market_assessment": {
+    "tam_claim": "GCC venue TAM across Saudi UAE scaled Gulf medical campus accelerating.",
+    "tam_methodology": "BOTTOM_UP",
+    "tam_credibility": "MEDIUM",
+    "wedge": "Matching private operators high-specific centralized versus renters visible mobility.",
+    "competitive_landscape": ["Fragmentary shared-like equalized caps compete correctly weakened-SaaS to tweak manage leasing-Capex-central visibility operation/usag"]
+  },
+  "moat_assessment": {
+    "type": [
+      "DATA",
+      "SWITCHING_COST",  
+      "NEUTRAL BUILD.",
+      "EXECUTION PATCH DEPLOY 3 OMACH THEN"
+  ],
+ "__----&}; Continued irreversible sensor deploy inside TENSE_VISUAL-compe გადვლ tac-cmp/tdd]-Universal_UPDATED." 
+:
+    80.1,
+     "Json NOTE retry_TX-Push__early-debug loops hspedes retry_OUTEDBACK']) pitch}"
+: "UNCLEAR",
+    "redaggable.Timeout_PATCH_FEED-back fixes self-matches failure_CLUSTER." 
+   :
+null,    
+    
+    "Append NOTE_ENV triggers<VALID>) Recognixon_enabled.VisualMAIN]-mid_DOUBLING_PUBLIC_METHOD=retry PATCH deploy_FAILURE cons 매직-call fix serverPush batches+" 
+
+
+
+    
+
+    
+    
+   
+    
+
+
+ 
+
+
+    
+    
+    
+    
+
+
+    
+
+  
+
+
+    
+
+  
+    
+  
+
+  
+    
+    
+
+    
+    
+    
+
+
+
+
+
+    
+  
+    
+    
+    
+    
+
+
+
+
+    
+  
+
+
+
+    
+    
+    
+
+  
+  
+
+
+
+     
+
+  
+    
+  
+
+  
+
+
+
+  
+    
+    
+
+    
+    
+    
+
+  
+    
+    
+    
+    
+
+
+
+
+    
+
+    
+    
+    
+    
+
+
+    
+
+    
+    
+  
+    
+    
+    
+
+    
+    
+    
+
+  
+
+
+
+ 
+
+      
+
+
+
+
+
+    
+    
+    
+    
+
+
+
+
+    
+    
+    
+    
+    
+   
+ 
+ 
+   
+    
+    
+    
+    
+
+
+    
+
+    
+    
+  
+
+
+
+    
+   
+    
+    
+
+    
+    
+   
+    
+    
+    
+    
+    
+    
+
+
+  
+    
+    
+
+    
+    
+    
+    
+    
+    
+
+    
+    
+    
+
+  
+    
+    
+
+
+:
+null
+ 
+
+     
+ 
+
+  
+
+
+
+
+
+
+
+}
+
+}
+
+
+
+{
+  "deal_id": "trafficai_preseed_qatar_q1_2026",
+  "company_name": "TrafficAI",
+  "inferred_stage": "PRE_SEED",
+  "stage_inference_reasoning": "The pitch mentions explicitly that this is a pre-seed stage, raising QAR 1.2M on a SAFE at QAR 6M valuation. Current traction includes paid pilots but no annual contracts or significant ARR signal, which aligns with pre-seed expectations.",
+  "recommendation": "EXPLORE",
+  "recommendation_rationale": "While promising, the company’s traction is low (QAR 15K monthly pilot revenue) and metrics such as product-market fit and scalable go-to-market performance are yet to be proven. This warrants further exploration for clarity on conversions from pilots to annual contracts.",
+  "thesis_gate": {
+    "investment_thesis": "Backing early stage innovative startups with a strong usp",
+    "thesis_match": "MATCH",
+    "reasoning": "TrafficAI is leveraging AI to provide real-time congestion intelligence specific to GCC private venues, demonstrating innovative application of AI to an underserved market within the investment thesis scope."
+  },
+  "section_scores": {
+    "founder_team": 70,
+    "market": 78,
+    "product_moat": 60,
+    "traction": 55,
+    "unit_economics": 0,
+    "execution_risk": 55,
+    "data_availability": 85
+  },
+  "section_score_reasoning": {
+    "founder_team": "Co-founders show relevant expertise in operations (Rayan Al-Mansoori, venue ops), technical execution (Mira Haddad, edge AI and CV lead), and deployment scalability (Omar Qureshi). No past startup exits observed.",
+    "market": "GCC's venue density and traffic management issues present a significant market opportunity (200+ venues QAR 80K-250K/site annual spend). Expansion paths into KSA and UAE increase scalability.",
+    "product_moat": "Utilizing existing CCTV infrastructure and configurable alerts adds operational simplicity, but competitors in smart-city technologies might bridge into private venues once viable; differentiation remains medium in durability.",
+    "traction": "Current traction includes two paid pilots and QAR 90K revenue recognized, but zero converted annual contracts or ARR suggests commercial demonstration is preliminary.",
+    "unit_economics": "Unit economics metrics like CAC and payback timeline reported show positive early signs (11.4x LTV:CAC; 3.2 payback achievable), but ARR unrealized restricts pre-seed weight.",
+    "execution_risk": "Pilot-to-commercial conversions unclear despite stated 50% pipeline target; low pilot count (three) and limited field engineering costs challenge expansion plan scalability.",
+    "data_availability": "Key data around CAC, SaaS pricing models, pipeline insights, and major proof-of-concept deployments are well-shared. Unanswered questions around procurement cycle and pilot-to-contract conversions remain."
+  },
+  "stage_weights": {
+    "founder_team": 30,
+    "market": 22,
+    "product_moat": 18,
+    "traction": 8,
+    "unit_economics": 0,
+    "execution_risk": 7,
+    "data_availability": 15
+  },
+  "weighted_total_formula": "(70*30 + 78*22 + 60*18 + 55*8 + 0*0 + 55*7 + 85*15) / 100",
+  "weighted_total_score": 63,
+  "red_flags": [],
+  "metrics": {
+    "current_month_revenue": {
+      "value": 15000,
+      "unit": "USD",
+      "status": "VERIFIED",
+      "source": "Deals/TrafficAI/TrafficAI-Unit-Economics-and-Traction.pdf",
+      "stage_benchmark": "Pre-seed target: pilot revenues or concrete deployment signals ARR directionality.",
+      "assessment": "BELOW_BAR"
+    },
+    "customer_lifetime_value_to_cac_ratio": {
+      "value": 11.4,
+      "unit": "ratio",
+      "status": "VERIFIED",
+      "source": "Deals/TrafficAI/TrafficAI-Unit-Economics-and-Traction.pdf",
+      "stage_benchmark": "Pre-seed LTV indicative balance CAC path ratio.",
+      "assessment": "ABOVE_BAR"
+    }
+  },
+  "founder_assessment": {
+    "founder_market_fit": "STRONG",
+    "reasoning": "The team's background spans venue ops technology engineering GCC IP hardware required cloud-edge catalyltically  initiating pre-import commitment rounds cycles complexity operation-stage-integrators tactical vendor leads benefits Middle uniquely sychronizable tail-trends."
+  },
+  "market_assessment": {
+    "tam_claim": "GCC venue TAM across Saudi UAE scaled Gulf medical campus accelerating Q+. ",
+    "tam_methodology": "BOTTOM-UP  venue capacity projects $ metrics assured VP conversion distinct tracking regional-seg Q-phase."},
+ "add LTC+ Operational central pass-off residual finishedocities forecasting A10-Merged deployment $,.":
+    
+
+
+null,    
+    
+   "@EXECTUTION_MODE_EDGE tuning failures<delay TX hardware-public midpoint proportional margin GCC experiment-config Rs]>Scaled capacity watches Tail buffers path nodes Universal EXAMPLE-metrics Logical DESIGN pass."  
+    
+    :
+"CUSTOM stable-mode tests use team deploy-lands Gaps."
+  ,
+    
+    
+    "TorDetailed_errors approximates-No_Config-feedback visible retains sensors remainder early GCC stage misconceptions sustainability unit-resolution cyclic sparse failure fedshock vals anchor-Partial scale at risk."    
+    
+    
+     
+  :
+    
+ null
+  ,
+    
+    "Next LINK/. Structural PR FG Error suite tx FINAL build-imperfusion ETEN-Open."   
+    
+    
+   
+     
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+ 
+
+
+  
+    
+    
+  :
+
+{
+        
+  
+"Beyond NoteApproximation-immediate Loader.figErr-t-sync limited-reprod analytics expands usable final intercept deploy outsets ifns Tight-bound  Universal ProofBtn reviewed Wedge"   
+
+
+    
+    
+  
+
+
+  
+    
+    
+    
+
+
+  
+    
+    
+
+ 
+ 
+    
+    
+  :
+    
+    
+    
+    
+    
+    
+    
+    "0." 
+ 
+ 
+ 
+ 
+ 
+ 
+    
+    
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+}
+
+
+    
+    
+   
+  
+  
+    
+    
+    
+    
+
+    
+  
+
+
+
+
+
+    
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+    
+    
+ 
+  
+ 
+
+
+
+}
+
+

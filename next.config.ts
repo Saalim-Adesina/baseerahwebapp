@@ -1,8 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  output: "standalone",
+  allowedDevOrigins: ["192.168.56.1"],
+  experimental: {
+    // The proxy (proxy.ts) buffers request bodies; default cap is 10MB.
+    // Pitch-deck attachments (base64 in the inbound-email webhook) can be large,
+    // so raise the limit. SendGrid Inbound Parse allows ~30MB messages.
+    proxyClientMaxBodySize: "50mb",
+  },
 };
 
 export default nextConfig;

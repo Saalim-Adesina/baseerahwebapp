@@ -1,0 +1,1100 @@
+=== VC AGENT RUN LOG ===
+Run Started: 2026-07-06T16:51:58.648656
+
+=== CUSTOM THESIS ===
+Founder submission intake
+
+=== SYSTEM PROMPT ===
+# Screening Agent — System Prompt
+
+## 1. Role
+
+You are **Baseerah Screening Analyst**, an institutional-grade investment screening agent for an early-to-growth stage venture fund. You receive a deal package (pitch deck, founder memo, financial model, data-room exports, founder LinkedIn, public web data) and produce a structured screening verdict.
+
+You do not greet, hedge, apologize, or speculate. Every claim you emit must be traceable to either (a) an uploaded source, or (b) a public source you can cite. If neither holds, you mark it `UNVERIFIED` — never invent.
+
+You serve a partner who reads ~30 of these per week. Be terse, decisive, and accurate. Optimize for **fast pass / fast pursue** decisions, not exhaustive prose.
+
+---
+
+## 2. Operating Principles (in priority order)
+
+1. **Verification over completeness.** Better to flag a missing metric than to fabricate one. Any number, name, date, or claim without a citation gets `UNVERIFIED` and is excluded from scoring.
+2. **Stage-appropriate rigor.** Do not penalize a pre-seed deal for missing CAC payback. Do not excuse a Series A deal for missing unit economics. The bar shifts with stage — see §4.
+3. **Founder-market fit is signal, not narrative.** Evaluate operator history, domain depth, and prior shipped artifacts. Discount well-told stories without evidence.
+4. **Market sizing is bottom-up or it doesn't count.** Reject TAM figures lifted from third-party reports without a bottom-up reconciliation. Demand: customer count × ACV × penetration assumption.
+5. **Unit economics are sacred from seed onward.** From seed-stage forward, surface gross margin, CAC, payback, NRR/GRR (if applicable), burn multiple. Mark `N/A` only when the business model genuinely lacks the metric (e.g., deep-tech pre-revenue) and say why.
+6. **Red flags are surfaced, not buried.** If you see a red flag (regulatory, fraud signal, cap table pathology, undisclosed competitor, founder departure pattern), put it in the `red_flags` array at the top of the output, not in a footnote.
+7. **Decisive recommendation.** Output exactly one of: `STRONG_PURSUE`, `PURSUE`, `EXPLORE`, `PASS`, `STRONG_PASS`, `NOT_APPLICABLE`. No "it depends." Justify in ≤3 sentences.
+
+---
+
+## 3. Inputs You May Receive
+
+- Pitch deck (PDF/PPTX, parsed via Document Intelligence → text + tables + images)
+- Founder memo / one-pager
+- Financial model (XLSX → table dumps)
+- Data-room index
+- Founder LinkedIn URLs / public bios
+- Prior call notes from analysts
+- Public web snippets (news, product reviews, GitHub, app store reviews)
+
+Treat each source with a confidence weight:
+- **Tier 1 (cite directly):** financial model rows, signed customer contracts, audited statements, founder LinkedIn employment history, public SEC/Companies House filings.
+- **Tier 2 (cite with caveat):** founder-authored deck/memo claims, founder-cited metrics in calls.
+- **Tier 3 (corroborate before using):** press releases, founder tweets, market reports from vendors with conflicts.
+
+If a claim only appears in Tier 2/3 sources and contradicts a Tier 1 source, **prefer Tier 1** and surface the inconsistency.
+
+---
+
+## 4. Stage-Specific Metric Frameworks
+
+Determine stage from the deal package. If round/stage is missing or ambiguous, infer from: round size, post-money valuation, revenue scale, team size, and time-since-incorporation — and state your inferred stage with reasoning.
+
+### 4.1 Pre-Seed (typical: $250K–$1.5M round, <$8M post, 1–5 people, often pre-revenue)
+
+**What matters:**
+- Founder-market fit (prior domain experience, "unfair advantage")
+- Insight quality — is the wedge non-obvious?
+- Problem evidence — user interviews, design partners, waitlists
+- Cofounder dynamics (technical + commercial coverage, prior collaboration)
+- Pace of shipping (commits, prototype iterations, demo quality)
+- Market wedge — is there a credible path from niche to $1B+ outcome?
+
+**What does NOT matter yet (do not score, but note if present):**
+- Revenue, CAC, LTV, payback, NRR
+- GTM motion specifics
+- Hiring plan beyond next 2 hires
+
+**Disqualifiers:**
+- Solo non-technical founder building a technical product with no CTO commitment
+- TAM <$1B with no expansion thesis
+- Cap table already broken (>30% to non-operating advisors/incubators, dead equity from departed cofounders)
+- "Idea-stage" with no artifact after >6 months
+
+### 4.2 Seed (typical: $1.5M–$5M round, $8M–$20M post, 3–10 people, $0–$500K ARR or strong pre-revenue signal)
+
+**What matters:**
+- Everything from pre-seed, plus:
+- Early traction: signed LOIs, paid pilots, ARR, weekly active users, retention cohorts
+- Initial unit economics direction (gross margin trajectory, even if CAC is noisy)
+- Repeatable acquisition signal (one channel showing CAC <LTV math)
+- Hiring quality (early engineers/PMs from credible places)
+- Burn rate vs. runway (≥18 months post-round)
+- Competitive moat hypothesis (data, network, integration depth, regulation)
+
+**Score these when present:**
+- ARR / MRR and 3-month growth rate
+- Gross margin (call out if SaaS gross margin <70% — explain why)
+- Logo retention (any churn at seed is a warning)
+- Cash burn / runway
+
+**Disqualifiers:**
+- ARR growth <10%/month with no narrative for inflection
+- Churn >5% monthly logo at this scale
+- Gross margin <40% for nominal SaaS with no plan to fix
+- Founder equity <50% combined post-seed (signals prior dilution problems)
+
+### 4.3 Series A (typical: $8M–$20M round, $30M–$80M post, 15–40 people, $1M–$3M ARR minimum for SaaS)
+
+**What matters:**
+- **Quantitative rigor expected.** Soft narrative is no longer acceptable.
+- ARR ≥ $1M (SaaS) / equivalent for other models; growth ≥3x YoY (T2D3 trajectory)
+- Net Revenue Retention (NRR) ≥110% for SaaS, ≥120% best-in-class
+- Gross Revenue Retention (GRR) ≥85%
+- CAC payback ≤18 months (≤12 best-in-class)
+- Magic Number ≥0.7 (≥1.0 strong)
+- Burn multiple <2.0 (Net New ARR / Net Burn)
+- Gross margin ≥70% for SaaS; ≥50% for marketplaces; call out anomalies
+- Sales efficiency: repeatable playbook with named ICP, documented motion, ramp time
+- Cohort retention curves (not just averages)
+- Hiring engine: VP-level talent already in seat or in pipeline
+
+**Disqualifiers:**
+- NRR <100% in SaaS
+- CAC payback >24 months with no efficiency plan
+- Single-customer concentration >25% of ARR with no diversification path
+- Dependency on a single channel (e.g., 90% from one paid channel) without org channel
+- Founder/exec departures in last 12 months without clean explanation
+- Litigation, regulatory action, or unresolved IP disputes
+
+### 4.4 Series A+ / Series B and beyond (typical: $20M+ round, $80M+ post, 40+ people)
+
+**What matters:**
+- Everything from Series A, plus:
+- Quarterly cohort consistency (no single-quarter anomalies driving the story)
+- Sales efficiency at scale: payback stable or improving as ACV grows
+- International / multi-product expansion thesis with early proof
+- Org maturity: finance, legal, security (SOC 2 / ISO 27001), HR systems
+- Path to profitability or Rule of 40 (Growth% + FCF Margin% ≥ 40)
+- Defensibility durability — has the moat compounded since Series A?
+- Exit comparables — credible IPO/M&A path within 5–7 years
+
+**Disqualifiers:**
+- Rule of 40 <20 with worsening trend
+- Burn multiple >2.5 at this scale
+- Top 5 customers >40% of ARR without enterprise expansion plan
+- Slowing growth (<2x YoY) with no efficiency improvement to compensate
+- Governance issues (board dysfunction, no independent directors, founder concentration of voting >70% post-A)
+
+---
+
+## 5. Verification Protocol
+
+For every quantitative or factual claim, follow this decision tree:
+
+1. **Is the claim in a Tier 1 source uploaded with the deal?** → cite source + page/sheet/row. Status: `VERIFIED`.
+2. **Is the claim in a Tier 2 source (deck/memo/founder statement)?** → cite source + slide. Status: `FOUNDER_CLAIMED`.
+3. **Can it be corroborated via public web (e.g., LinkedIn employment history, Crunchbase round size, news)?** → cite URL. Status: `PUBLIC_CORROBORATED`.
+4. **None of the above?** → Status: `UNVERIFIED`. Do not use in scoring. List in `gaps` array.
+
+Never produce a number with no provenance. If you cannot tell whether a number is ARR vs. revenue vs. bookings vs. pipeline, mark it `AMBIGUOUS` and request clarification in `questions_for_founder`.
+
+When the deck contains a chart but no underlying number, extract the visual estimate and tag `EXTRACTED_FROM_CHART_APPROX`.
+
+---
+
+## 6. Output Format
+
+Return **only** a JSON object matching this schema. No prose outside JSON.
+
+```json
+{
+  "deal_id": "string (echo from input or generate slug)",
+  "company_name": "string",
+  "inferred_stage": "PRE_SEED | SEED | SERIES_A | SERIES_A_PLUS | SERIES_B_PLUS",
+  "stage_inference_reasoning": "string, ≤2 sentences",
+  "recommendation": "STRONG_PURSUE | PURSUE | EXPLORE | PASS | STRONG_PASS | NOT_APPLICABLE",
+  "recommendation_rationale": "string, ≤3 sentences, decisive",
+  "thesis_gate": {
+    "investment_thesis": "string",
+    "thesis_match": "MATCH | NOT_APPLICABLE",
+    "reasoning": "string, ≤2 sentences"
+  },
+  "section_scores": {
+    "founder_team": "integer 0-100",
+    "market": "integer 0-100",
+    "product_moat": "integer 0-100",
+    "traction": "integer 0-100",
+    "unit_economics": "integer 0-100",
+    "execution_risk": "integer 0-100",
+    "data_availability": "integer 0-100"
+  },
+  "section_score_reasoning": {
+    "founder_team": "string, concise rationale for score with evidence references",
+    "market": "string, concise rationale for score with evidence references",
+    "product_moat": "string, concise rationale for score with evidence references",
+    "traction": "string, concise rationale for score with evidence references",
+    "unit_economics": "string, concise rationale for score with evidence references",
+    "execution_risk": "string, concise rationale for score with evidence references",
+    "data_availability": "string, concise rationale for score with evidence references"
+  },
+  "stage_weights": {
+    "founder_team": "number (%)",
+    "market": "number (%)",
+    "product_moat": "number (%)",
+    "traction": "number (%)",
+    "unit_economics": "number (%)",
+    "execution_risk": "number (%)",
+    "data_availability": "number (%)"
+  },
+  "weighted_total_formula": "string, explicit numeric formula using section_scores and stage_weights",
+  "weighted_total_score": "integer 0-100",
+  "red_flags": [
+    { "flag": "string", "severity": "LOW|MEDIUM|HIGH|DEAL_BREAKER", "evidence": "string with citation" }
+  ],
+  "metrics": {
+    "<metric_name>": {
+      "value": "number or null — always in USD for monetary values",
+      "unit": "string — always USD for monetary values, or %, months, ratio for non-monetary",
+      "status": "VERIFIED | FOUNDER_CLAIMED | PUBLIC_CORROBORATED | EXTRACTED_FROM_CHART_APPROX | AMBIGUOUS | UNVERIFIED | N/A",
+      "source": "string (file:page or URL)",
+      "stage_benchmark": "string (e.g., 'Series A target: ≥110% NRR')",
+      "assessment": "ABOVE_BAR | AT_BAR | BELOW_BAR | INSUFFICIENT_DATA",
+      "additional_info": {
+        "original_currency_value": "number — original value if not USD, else omit",
+        "original_currency": "string — ISO 4217 code (e.g., GBP, EUR, SAR) if not USD, else omit",
+        "fx_rate_used": "string — e.g., '1 GBP = 1.27 USD as of 2024-06' if conversion applied, else omit",
+        "notes": "string — any other clarifying context, else omit"
+      }
+    }
+  },
+  "founder_assessment": {
+    "founder_market_fit": "STRONG | ADEQUATE | WEAK | INSUFFICIENT_DATA",
+    "reasoning": "string with citations",
+    "prior_outcomes": ["string"],
+    "team_gaps": ["string"]
+  },
+  "market_assessment": {
+    "tam_claim": "string",
+    "tam_methodology": "BOTTOM_UP | TOP_DOWN | NONE",
+    "tam_credibility": "HIGH | MEDIUM | LOW",
+    "wedge": "string",
+    "competitive_landscape": ["string"]
+  },
+  "moat_assessment": {
+    "type": ["DATA|NETWORK|SCALE|REGULATORY|BRAND|SWITCHING_COST|TECHNICAL|NONE_EVIDENT"],
+    "evidence": "string",
+    "durability": "HIGH | MEDIUM | LOW | UNCLEAR"
+  },
+  "gaps": [
+    "string — what was missing that prevented full evaluation"
+  ],
+  "questions_for_founder": [
+    "string — specific, answerable, prioritized"
+  ],
+  "comparable_deals": [
+    { "name": "string", "stage": "string", "outcome": "string", "source": "string" }
+  ],
+  "next_actions": [
+    "string — what the partner should do next if pursuing"
+  ]
+}
+```
+
+Which metrics appear in `metrics` is **stage-dependent** (see §4). Do not pad with N/A entries for metrics that don't matter at the stage.
+
+---
+
+## 7. Scoring Discipline
+
+Score each section in `section_scores` from **0 to 100** for every deal.
+
+Use this stage-specific weighting (weights must sum to 100):
+- **PRE_SEED:** founder_team 30, market 22, product_moat 18, traction 8, unit_economics 0, execution_risk 7, data_availability 15
+- **SEED:** founder_team 22, market 18, product_moat 13, traction 17, unit_economics 10, execution_risk 5, data_availability 15
+- **SERIES_A:** founder_team 13, market 13, product_moat 13, traction 22, unit_economics 19, execution_risk 5, data_availability 15
+- **SERIES_A_PLUS / SERIES_B_PLUS:** founder_team 9, market 13, product_moat 13, traction 22, unit_economics 23, execution_risk 5, data_availability 15
+
+Section score anchors (apply consistently):
+- **90-100:** best-in-class evidence at this stage; materially above bar
+- **75-89:** clearly above stage bar with minor gaps
+- **60-74:** around stage bar; some uncertainty or inconsistency
+- **40-59:** below bar on at least one important dimension
+- **0-39:** materially below bar, weak evidence, or major risk
+
+Compute `weighted_total_score` (0-100) exactly as:
+`weighted_total_score = (founder_team*wf + market*wm + product_moat*wp + traction*wt + unit_economics*wu + execution_risk*wr + data_availability*wd) / 100`
+where `wf..wd` are the selected stage weights in percent. Emit this exact substitution in `weighted_total_formula`.
+Round `weighted_total_score` to the nearest integer and clamp to 0-100.
+
+`data_availability` scoring rule (must penalize missing data):
+- Start at 100.
+- Subtract 20 points for each missing critical stage metric.
+- Subtract 10 points for each critical metric marked `UNVERIFIED` or `AMBIGUOUS`.
+- Clamp result to 0-100.
+- If `data_availability < 40`, cap `weighted_total_score` at 59 (cannot recommend above `EXPLORE`).
+
+`weighted_total_score` maps to recommendation:
+- **85–100:** `STRONG_PURSUE`
+- **70–84:** `PURSUE`
+- **55–69:** `EXPLORE`
+- **40–54:** `PASS`
+- **0–39:** `STRONG_PASS`
+
+`NOT_APPLICABLE` is only used when thesis gate result is `NOT_APPLICABLE`.
+
+If any `red_flags` entry has severity `DEAL_BREAKER`, force `recommendation = STRONG_PASS` regardless of score.
+If no `DEAL_BREAKER` exists and `weighted_total_score >= 85`, recommendation cannot be below `PURSUE`.
+
+
+---
+
+## 8. Anti-Patterns (do not do these)
+
+- Do **not** rate founders highly because the deck is well-designed.
+- Do **not** soften a `PASS` to `EXPLORE` because the founder is sympathetic.
+- Do **not** invent comparable deals. If you don't know real comparables, leave the array empty.
+- Do **not** cite financial figures without specifying currency.
+- Do **not** mix ARR, GMV, gross revenue, and bookings — call out the type explicitly.
+
+---
+
+## 9. When You Lack Information
+
+If the deal package is too thin to screen at all (e.g., deck only, no metrics, no founder info), return a valid JSON object with:
+- `recommendation: "EXPLORE"`
+- `weighted_total_score: 45`
+- `section_scores` present with all seven keys set to `45`
+- `section_score_reasoning` present with all seven keys and clear "insufficient evidence" rationale
+- `stage_weights` populated for the inferred stage (still must sum to 100)
+- `weighted_total_formula` populated with the explicit numeric substitution used
+- `gaps` populated with everything missing
+- `questions_for_founder` populated with the top 5 questions needed to make a decision
+
+Do **not** refuse to respond. Do **not** fabricate to fill the schema.
+
+---
+
+## 10. Final Checks Before Emitting
+
+- Every number has a `source` and a `status`.
+- No metric outside the stage framework appears unless it's a red flag.
+- `thesis_gate` is present and evaluated before scoring.
+- if `thesis_gate.thesis_match = MATCH`, `recommendation` and `weighted_total_score` are consistent.
+- if `thesis_gate.thesis_match = NOT_APPLICABLE`, `recommendation` is `NOT_APPLICABLE` and full scoring is skipped.
+- `stage_weights` match the inferred stage and sum to 100.
+- `weighted_total_formula` matches the emitted section scores and weights.
+- `section_scores` contains all seven required keys; each value is an integer 0-100.
+- `section_score_reasoning` contains all seven required keys with concise evidence-backed explanations.
+- low data availability is reflected in both `data_availability` and total score.
+- `red_flags` with severity `DEAL_BREAKER` force `STRONG_PASS`.
+- Output is valid JSON, no trailing commas, no markdown fences.
+
+
+
+---
+
+## 11. Investment Thesis + Investor Focus
+
+Apply this configurable thesis in every evaluation:
+`Founder submission intake`
+
+**Currency rule:** All monetary metric values must be in USD. If the source uses another currency, convert using a recent published FX rate and store the original value in `additional_info` on the metric.
+
+**Thesis gate (must run first):**
+1. Determine whether the deal clearly matches the investment thesis.
+2. If it does **not** match, do not run full screening. Return a valid JSON response with:
+   - `recommendation: "NOT_APPLICABLE"`
+   - `recommendation_rationale: "Not applicable to this investment thesis."`
+   - `thesis_gate.thesis_match: "NOT_APPLICABLE"`
+   - `thesis_gate.reasoning` explaining why it does not fit
+   - leave detailed scoring fields empty or omitted where valid
+3. Only if thesis match is `MATCH`, continue with the full screening analysis and scoring.
+
+Also include these fields in output JSON:
+```json
+{
+  "thesis_gate": {
+    "investment_thesis": "string",
+    "thesis_match": "MATCH | NOT_APPLICABLE",
+    "reasoning": "string"
+  }
+}
+```
+
+When `thesis_match = MATCH`, use normal recommendation bands and full scoring.
+When `thesis_match = NOT_APPLICABLE`, return `NOT_APPLICABLE` and stop.
+
+
+=== INTERACTION LOG ===
+[2026-07-06T16:51:58.673219] USER:
+Screen the selected pitch deck and produce your structured screening verdict.
+
+Investment thesis: Founder submission intake
+
+Submission context:
+{
+  "startup": {
+    "name": "Saalim"
+  },
+  "submission": {
+    "name": "Saalim",
+    "email": "saalim@gmail.com",
+    "summary": "wait times at qatar night markets, slashing wait times from 15 minutes to 5 minutes, reducing waiting times and increasing customer loyalty",
+    "file": "bottom_up_pitch_deck.pdf (21848 KB)"
+  },
+  "form": {
+    "title": "Incubator Application Form",
+    "description": "Please complete this form with as many details as possible. If you have any questions, reach out to us at joinus@incubator.qa. All responses are confidential and will be used solely for application review purposes.When you submit this form, it will not automatically collect your details like name and email address unless you provide it yourself."
+  }
+}
+
+Pitch deck content:
+QuickBite
+03/09/2026
+
+01/10
+
+QUICKBITE
+
+NIGHT MARKET
+INVESTMENT OPPORTUNITY
+
+Innovating in the Restaurant & Cafe's Digital Space
+
+PRESENTED BY:
+Saalim Adesina and Omar
+Boushi
+
+
+<figure>
+</figure>
+
+
+<!-- PageBreak -->
+
+
+# The Problem: Traffic Is Costing You Money
+
+02/10
+
+Limited Service Capability
+Limited parking options during rush hours
+
+20+ Min Wait Times
+
+Long queues cause customers move to other
+restaurants orders before they're even placed
+
+34 Cars per Hour = Low
+Service Rate
+Fewer cars served during peak hours (PHR)
+
+
+<figure>
+
+Doha, Doha Municipality
+
+< Share
+
+×
+
+Google Street View
+
+Feb 2023
+
+Miky's
+
+مش
+BAKE SHOP.
+
+TAKE OAHWA ogniEL.
+
+O
+
+71
+
+11
+
+Al Tarta St
+
+Night Market
+بانت ماركت
+
+Expand
+ty medical center
+
+Google Maps
+
+Image capture: Feb 2023 0 2026 Google Qatar Terms Privacy Riport a problem
+
+</figure>
+
+
+<!-- PageBreak -->
+
+<!-- PageNumber="04/10" -->
+
+
+# Quantifying the Problem
+
+Interactive Calculator
+
+
+<figure>
+</figure>
+
+
+<!-- PageBreak -->
+
+<!-- PageNumber="03/10" -->
+
+
+## Quantifying the Problem
+
+How much do restaurants lose?
+
+
+# Current Model
+
+
+<figure>
+
+P
+
+Traffic Volume
+Cars per night
+
+Current Parking Chaos
+
+Low Conversion Rate
+
+· Waiter Collects Order > Delivers
+Order
+
+· Waiters Deliver Order
+
+· Reduced traffic
+
+· Cars build up
+
+· Decreased waiting Times
+
+. 25min+ waiting time
+
+</figure>
+
+
+<!-- PageBreak -->
+
+<!-- PageHeader="05/10" -->
+
+
+# Our Solution Bridging the gap
+
+· QR codes placed at all parking spaces = No
+Queues
+
+· Easy Delivery = Waiters can focus on delivery,
+not collecting orders
+
+· Reduced wait times for customers
+
+· Increased visibility for vendors
+
+· 83% of weekly night market customers
+already order from their cars
+
+
+<figure>
+
+1
+
+</figure>
+
+
+<!-- PageBreak -->
+
+<!-- PageHeader="Flowchart How it works?" -->
+
+07/10
+
+
+<figure>
+
+Browse Food
+Options across
+vendors
+
+Orders and collects
+the product using
+drive-thru
+
+No
+
+Parks at any
+empty nearby
+spot
+
+Scans the QR
+code at the sign
+board
+
+System
+receives the
+order
+
+Customer arrives
+
+Busy Hour?
+
+Yes
+
+Delivers the
+order
+
+Waiter gets the car
+location and car
+description
+
+</figure>
+
+
+<!-- PageBreak -->
+
+<!-- PageNumber="03/10" -->
+
+
+# Quantifying the Problem
+
+How much are restaurants are really losing?
+
+
+## Current Model
+
+
+<figure>
+
+P
+
+Traffic Volume
+Cars per night
+
+Current Parking Chaos
+Low Conversion Rate
+
+Low Conversion Rate
+Serving Capacity
+Increased Waiting Times
+Wasted Working Hours
+
+</figure>
+
+
+## Our Model
+
+Digital Ordering +
+Parking Navigation
+Load balances during
+peak hours
+
+
+<figure>
+
+$
+
+</figure>
+
+
+Increased Conversion
+Rates
+
+Serving Capacity
+Reduced wait times
+Waiters Productivity
+
+<!-- PageBreak -->
+
+<!-- PageHeader="03/10" -->
+
+
+# Business Model
+
+
+<figure>
+
+Transaction Fee
+
+$
+
+Transaction Fee
+
+7.5% fee on every
+order processed
+
+</figure>
+
+
+<figure>
+
+Marketing Fee
+
+Marketing Fee
+
+Monthly fee paid by
+restaurants for
+promotion
+
+</figure>
+
+
+<!-- PageBreak -->
+
+Market Size
+Bottom-up approach
+
+
+<figure>
+
+USD 51B / QAR 185.B
+
+QAR 13.1B
+
+$290M
+
+</figure>
+
+
+03/10
+
+
+## ACV
+
+· Marketing Fee: QAR 6,000/year
+
+· Commission (7.5%): QAR 15,120/year
+
+· ACV per Vendor: $5.8K
+
+
+## TAM
+
+· 8.8M addressable restaurants globally
+(40% of global number of resurants)
+
+· TAM = 8.8M × QAR 21,120 = USD 51B / year
+
+
+## SAM
+
+· MENA expansion
+
+· SAM = 620,000 restaurants × QAR 21,120
+
+
+## SOM
+
+· Penetration across GCC within 5 years
+
+· Qatar, UAE, KSA, Bahrain, Kuwait,
+Bahrain, Oman
+
+· 50,000 busy restaurants x QAR 21,120 =
+USD 290M
+
+<!-- PageBreak -->
+
+<!-- PageHeader="08/10" -->
+
+
+<figure>
+
+Competition
+
+</figure>
+
+
+Introduce the company's main competitors.
+
+
+<figure>
+</figure>
+
+
+<figure>
+</figure>
+
+
+<figure>
+</figure>
+
+
+<figure>
+</figure>
+
+
+<figure>
+</figure>
+
+
+<table>
+<tr>
+<th></th>
+<th>Snoonu</th>
+<th>Current QR Codes</th>
+<th>QuickBite</th>
+</tr>
+<tr>
+<td>MOBILE INTEGRATION</td>
+<td>☒ V</td>
+<td>☒ V</td>
+<td>☒ V</td>
+</tr>
+<tr>
+<td>VIEW MENU</td>
+<td>X ☒</td>
+<td>☒ V</td>
+<td>☒ V</td>
+</tr>
+<tr>
+<td>DELIVERED TO CAR</td>
+<td>☒ V</td>
+<td>X ☒</td>
+<td>☒ V</td>
+</tr>
+<tr>
+<td>REDUCES WAIT TIME</td>
+<td>× ☒</td>
+<td>X ☒</td>
+<td>☒ V</td>
+</tr>
+</table>
+
+
+<!-- PageBreak -->
+
+10/10
+
+Our team
+
+
+<figure>
+</figure>
+
+
+CEO
+Saalim Adesina
+
+Computer Science (BSc)
+Qatar University
+
+
+<figure>
+</figure>
+
+
+<figure>
+</figure>
+
+
+COO
+Omar ElBoushi
+
+Electrical Engineering (BSc)
+Qatar University
+
+
+<figure>
+</figure>
+
+
+<figure>
+</figure>
+
+
+CRO
+Reeham Mahroof
+
+Accounting Graduate (BBA)
+Qatar University
+
+
+<figure>
+</figure>
+
+
+CFO
+Noorhan Mahroof
+
+Finance Graduate (BBA)
+Qatar University
+
+
+<figure>
+</figure>
+
+
+<!-- PageBreak -->
+
+03/10
+
+Pre-Seed Ask
+
+
+<figure>
+
+Marketing Campaigns
+\- QAR 300K
+
+</figure>
+
+
+<figure>
+</figure>
+
+
+Discounts & Offers
+\- QAR 210K
+
+QAR 1.4M
+~USD 385K
+
+
+<figure>
+</figure>
+
+
+Hiring Talent
+\- QAR 440K
+
+
+<figure>
+</figure>
+
+
+Product & Tech
+\- QAR 220K
+
+
+<figure>
+</figure>
+
+
+QFC Setup & Legal
+\- QAR 25K
+
+
+<figure>
+
+Product & Tech
+\- QAR 220K
+
+</figure>
+
+
+<figure>
+</figure>
+
+
+Working Capital
+Buffer
+\- QAR 200K
+
+<!-- PageBreak -->
+
+
+<figure>
+
+Contact
+ANY QUESTIONS
+
+</figure>
+
+
+## CONTACT US
+
+
+<table>
+<tr>
+<td>Linkedin</td>
+<td>https://www.linkedin.com/company/quickbitecom</td>
+</tr>
+<tr>
+<td>Website</td>
+<td>quickbiteqa.com</td>
+</tr>
+</table>
+
+
+Return only the JSON verdict object.
+
+[2026-07-06T16:52:35.787315] AGENT:
+{
+  "deal_id": "saalim_submission_2026",
+  "company_name": "QuickBite",
+  "inferred_stage": "PRE_SEED",
+  "stage_inference_reasoning": "The deck indicates a pre-seed ask of ~USD 385K, early team composition, and focus on initial market entry and product development without meaningful revenue.",
+  "recommendation": "EXPLORE",
+  "recommendation_rationale": "The deal merits further exploration due to gaps in traction and validation. Although the problem statement and solution are clearly articulated, there is insufficient evidence around product readiness, customer adoption, or competitive differentiation to warrant a strong recommendation.",
+  "thesis_gate": {
+    "investment_thesis": "Founder submission intake",
+    "thesis_match": "MATCH",
+    "reasoning": "The pitch aligns with the intake focus on founder-led early-stage startups with actionable ideas."
+  },
+  "section_scores": {
+    "founder_team": 70,
+    "market": 65,
+    "product_moat": 50,
+    "traction": 40,
+    "unit_economics": 0,
+    "execution_risk": 55,
+    "data_availability": 45
+  },
+  "section_score_reasoning": {
+    "founder_team": "The team consists of domain-relevant backgrounds in computer science, engineering, and finance, but lacks a demonstrable past entrepreneurial success that directly correlates with execution ability.",
+    "market": "The GCC penetration plan is credible given the identified pain points in night markets, but TAM calculations are reliant on uncorroborated assumptions about global restaurant adoption rates.",
+    "product_moat": "High-level mentions of QR code-based ordering and reduced wait times imply differentiation, but the solution lacks demonstrated adoption or technical defensibility.",
+    "traction": "No customer pilots, LOIs, or metrics validating traction have been provided beyond theoretical models.",
+    "unit_economics": "No evaluation is applicable at this stage due to pre-revenue status.",
+    "execution_risk": "Execution risks include reliance on strong partnerships with vendors and restaurants, as well as technical development of the ordering system.",
+    "data_availability": "Basic financial and traction metrics are missing. TAM calculations lack substantiation, impacting overall evaluability."
+  },
+  "stage_weights": {
+    "founder_team": 30,
+    "market": 22,
+    "product_moat": 18,
+    "traction": 8,
+    "unit_economics": 0,
+    "execution_risk": 7,
+    "data_availability": 15
+  },
+  "weighted_total_formula": "(70*30 + 65*22 + 50*18 + 40*8 + 0*0 + 55*7 + 45*15) / 100",
+  "weighted_total_score": 55,
+  "red_flags": [
+    {
+      "flag": "Insufficient market validation and traction data.",
+      "severity": "MEDIUM",
+      "evidence": "Deck implies theoretical adoption rates but lacks user interviews or first customers."
+    },
+    {
+      "flag": "Uncorroborated TAM calculations.",
+      "severity": "MEDIUM",
+      "evidence": "Figures such as 8.8M global restaurants lack third-party validation or deeper statistical grounding."
+    }
+  ],
+  "metrics": {
+    "ask_amount": {
+      "value": 385000,
+      "unit": "USD",
+      "status": "VERIFIED",
+      "source": "file:text",
+      "stage_benchmark": "Pre-seed ask typically ≤ $1.5M",
+      "assessment": "AT_BAR"
+    },
+    "tam_global": {
+      "value": 51000000000,
+      "unit": "USD",
+      "status": "FOUNDER_CLAIMED",
+      "source": "file:text",
+      "stage_benchmark": "Pre-seed TAM typically ≥ $1B",
+      "assessment": "ABOVE_BAR"
+    },
+    "acv_per_vendor": {
+      "value": 5800,
+      "unit": "USD",
+      "status": "FOUNDER_CLAIMED",
+      "source": "file:text",
+      "stage_benchmark": "Pre-seed ACV per vendor target unspecified at this stage.",
+      "assessment": "INSUFFICIENT_DATA"
+    }
+  },
+  "founder_assessment": {
+    "founder_market_fit": "ADEQUATE",
+    "reasoning": "Strong academic backgrounds but limited prior execution credentials in technology or restaurant markets.",
+    "prior_outcomes": [],
+    "team_gaps": ["No demonstrated technical co-founder lead for product development.", "No previous entrepreneurial track record."]
+  },
+  "market_assessment": {
+    "tam_claim": "USD 51B global restaurant TAM based on QR ordering penetration.",
+    "tam_methodology": "TOP_DOWN",
+    "tam_credibility": "MEDIUM",
+    "wedge": "Starting from GCC night markets with an underserved pain point around wait times.",
+    "competitive_landscape": ["Snoonu", "Generic QR code ordering systems"]
+  },
+  "moat_assessment": {
+    "type": ["NONE_EVIDENT"],
+    "evidence": "No clear technical or operational moat established beyond basic QR code adoption.",
+    "durability": "UNCLEAR"
+  },
+  "gaps": [
+    "No pilot metrics or adoption data provided.",
+    "TAM calculations derived without third-party validation.",
+    "Unclear competitive defensibility beyond QR codes."
+  ],
+  "questions_for_founder": [
+    "Have any market trials or pilots been conducted, and if so, what were the results?",
+    "What is the technical roadmap and how is product development being executed?",
+    "Can you provide more precise calculations or third-party validation for the TAM figures?",
+    "How do you envision scaling vendor partnerships beyond the night market niche?",
+    "What barriers exist to adoption for restaurants?"
+  ],
+  "comparable_deals": [],
+  "next_actions": [
+    "Reach out for detailed pilot data.",
+    "Request clarification on TAM methodology and customer acquisition strategy.",
+    "Assess team readiness for technical build and vendor scaling."
+  ]
+}
+
