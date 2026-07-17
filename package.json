@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "node scripts/seed-deals.mjs",
-    "send-mock-email": "node scripts/send-mock-email.mjs"
+    "send-mock-email": "node scripts/send-mock-email.mjs",
+    "bootstrap-polar": "node scripts/bootstrap-polar-products.mjs",
+    "test-polar": "node scripts/test-polar-webhook-parser.mjs"
   },
   "dependencies": {
     "@azure/storage-blob": "^12.31.0",

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Mic } from "lucide-react";
 import VcNav from "@/app/components/vc-nav";
 import AccessGate from "@/app/components/access-gate";
+import { getCatalogPlanTitle } from "@/lib/polar/product-catalog.mjs";
 
 type FormCard = {
   id: string;
@@ -15,20 +17,40 @@ type FormCard = {
   analyzed_count: number;
 };
 
+type MeResponse = {
+  authenticated: boolean;
+  paid?: boolean;
+  tier?: string;
+};
+
+function getSubscriptionTitle(tier: string) {
+  if (!tier) return "";
+  const catalogTitle = getCatalogPlanTitle(tier);
+  if (catalogTitle) return catalogTitle;
+  if (tier === "business_analyst_paid") return "Business Analyst Paid";
+  if (tier === "test_paid") return "Test Paid";
+  if (tier === "free") return "Free";
+  return tier
+    .split("-")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 export default function FormsHub() {
+  const searchParams = useSearchParams();
   const [forms, setForms] = useState<FormCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [aiInterviewerEnabled, setAiInterviewerEnabled] = useState(false);
+  const [subscriptionTitle, setSubscriptionTitle] = useState("");
 
   async function loadForms() {
-    setLoading(true);
-    setError("");
     try {
       const res = await fetch("/api/forms");
       const body = await res.json();
       if (!res.ok) throw new Error(body?.error || "Failed to load forms.");
       setForms(body.forms || []);
+      setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load forms.");
     } finally {
@@ -37,17 +59,62 @@ export default function FormsHub() {
   }
 
   useEffect(() => {
-    loadForms();
+    const timer = setTimeout(() => {
+      void loadForms();
+    }, 0);
+
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSubscription() {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        const body = (await response.json().catch(() => null)) as MeResponse | null;
+        if (!response.ok || !body?.authenticated) return;
+        if (cancelled) return;
+        setSubscriptionTitle(getSubscriptionTitle(String(body.tier || "")));
+      } catch {
+        // Ignore subscription lookup errors; forms can still render.
+      }
+    }
+
+    loadSubscription();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const checkoutSuccess = searchParams.get("checkout") === "success";
 
   return (
     <AccessGate>
       <main className="min-h-screen bg-white text-black">
         <VcNav active="/" />
         <div className="mx-auto max-w-5xl px-6 py-8">
+        {checkoutSuccess ? (
+          <p className="mb-4 border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+            Subscription payment completed. Your product dashboard is now unlocked.
+          </p>
+        ) : null}
+        {subscriptionTitle ? (
+          <p className="mb-4 inline-block border border-black bg-black px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-white">
+            Subscription: {subscriptionTitle}
+          </p>
+        ) : null}
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-2xl font-bold">Forms</h1>
-          <button onClick={loadForms} className="border border-black px-3 py-1.5 text-xs uppercase tracking-[0.2em] hover:bg-black/5">
+          <button
+            onClick={() => {
+              setLoading(true);
+              void loadForms();
+            }}
+            className="border border-black px-3 py-1.5 text-xs uppercase tracking-[0.2em] hover:bg-black/5"
+          >
             Refresh
           </button>
         </div>

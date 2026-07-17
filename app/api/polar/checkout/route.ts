@@ -1,18 +1,12 @@
 import { NextRequest } from "next/server";
 import { Polar } from "@polar-sh/sdk";
 import { getAuthState } from "@/lib/access-control.mjs";
-
-const DEFAULT_PRODUCT_ID = "35f26291-ffcd-40e1-9d50-e3e31ba34e35";
+import { findPolarProductBySlug, resolvePolarServer } from "@/lib/polar/runtime-products.mjs";
 
 function resolveBaseUrl(request: NextRequest) {
   const configured = String(process.env.NEXT_PUBLIC_APP_URL || "").trim();
   if (configured) return configured.replace(/\/+$/, "");
   return request.nextUrl.origin;
-}
-
-function resolvePolarServer() {
-  const value = String(process.env.POLAR_SERVER || "sandbox").trim().toLowerCase();
-  return value === "production" ? "production" : "sandbox";
 }
 
 export async function POST(request: NextRequest) {
@@ -26,9 +20,18 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "POLAR_ACCESS_TOKEN is not configured." }, { status: 500 });
   }
 
-  const productId = String(process.env.POLAR_PRODUCT_ID || DEFAULT_PRODUCT_ID).trim();
+  const body = (await request.json().catch(() => null)) as { planSlug?: string } | null;
+  const planSlug = String(body?.planSlug || "").trim();
+  if (!planSlug) {
+    return Response.json({ error: "A planSlug is required." }, { status: 400 });
+  }
+
   const baseUrl = resolveBaseUrl(request);
   const server = resolvePolarServer();
+  const runtimeProduct = await findPolarProductBySlug({ accessToken, slug: planSlug, server }).catch(() => null);
+  if (!runtimeProduct) {
+    return Response.json({ error: `No Polar product is configured for plan ${planSlug}.` }, { status: 404 });
+  }
 
   const polar = new Polar({
     accessToken,
@@ -38,13 +41,14 @@ export async function POST(request: NextRequest) {
   const user = state.user;
   try {
     const checkout = await polar.checkouts.create({
-      products: [productId],
+      products: [runtimeProduct.id],
       externalCustomerId: user.id,
       customerEmail: user.email || undefined,
-      successUrl: `${baseUrl}/?checkout=success`,
-      returnUrl: `${baseUrl}/`,
+      successUrl: `${baseUrl}/forms?checkout=success&plan=${encodeURIComponent(runtimeProduct.slug)}`,
+      returnUrl: `${baseUrl}/forms`,
       metadata: {
         user_id: user.id,
+        plan_slug: runtimeProduct.slug,
       },
     });
 
@@ -58,7 +62,8 @@ export async function POST(request: NextRequest) {
       statusCode: typeof error === "object" && error && "statusCode" in error ? (error as { statusCode?: number }).statusCode : undefined,
       body: typeof error === "object" && error && "body" in error ? (error as { body?: string }).body : undefined,
       server,
-      productId,
+      productId: runtimeProduct.id,
+      planSlug: runtimeProduct.slug,
     };
     return Response.json({ error: details.message, details }, { status: 502 });
   }
